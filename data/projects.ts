@@ -2,12 +2,13 @@ import {
   Layers,
   Globe,
   Smartphone,
-  Monitor,
+  Wrench,
   Gamepad2,
   type LucideIcon,
 } from "lucide-react";
 
-export type ProjectCategory = "WEB" | "MOBILE" | "DESKTOP" | "GAMES";
+export type ProjectCategory = "WEB" | "MOBILE" | "TOOLS" | "GAMES";
+export type ProjectLayout = "portrait" | "landscape";
 
 export interface ProjectCategoryItem {
   id: string;
@@ -19,6 +20,7 @@ export interface Project {
   id: string;
   title: string;
   categories: ProjectCategory[];
+  layout?: ProjectLayout;
   images: string[];
   desc: string;
   techStack: string[];
@@ -26,11 +28,21 @@ export interface Project {
   githubUrl?: string;
 }
 
+/**
+ * Determine whether a project's detail view should use the portrait phone layout.
+ */
+export function isPortraitProject(project: Project): boolean {
+  if (project.layout) {
+    return project.layout === "portrait";
+  }
+  return project.categories.includes("MOBILE");
+}
+
 export const projectCategories: ProjectCategoryItem[] = [
   { id: "ALL", label: "ALL", icon: Layers },
   { id: "WEB", label: "WEB", icon: Globe },
   { id: "MOBILE", label: "MOBILE", icon: Smartphone },
-  { id: "DESKTOP", label: "DESKTOP", icon: Monitor },
+  { id: "TOOLS", label: "TOOLS", icon: Wrench },
   { id: "GAMES", label: "GAMES", icon: Gamepad2 },
 ];
 
@@ -60,22 +72,21 @@ export const projectsData: Project[] = [
   },
   {
     id: "2",
-    title: "CryptoNotch",
-    categories: ["DESKTOP"],
-    images: ["/images/projects/cryptonotch/demo.webp"],
-    desc: "A native macOS Dynamic Island utility delivering sub-second cryptocurrency market intelligence directly to MacBook camera notches and external displays. Features multiplexed WebSockets across Binance, Coinbase, and Kraken, 22 custom metrics, and Sparkle auto-updates.",
+    title: "Alcove",
+    categories: ["MOBILE"],
+    layout: "landscape",
+    images: [],
+    desc: "A gamified interior design app for iPadOS where users scan real rooms via RoomPlan and progress through a 4-stage spatial design curriculum. Combines interactive RealityKit 3D furniture rearrangement, daylight illumination simulation, 1:1 AR walkthroughs, and a Google Gemini AI mascot.",
     techStack: [
-      "Swift",
+      "Swift 6",
       "SwiftUI",
-      "AppKit",
-      "NSPanel",
-      "WebSockets",
-      "Combine",
-      "Sparkle 2",
-      "UserNotifications",
+      "RealityKit",
+      "RoomPlan",
+      "SwiftData",
+      "Google Gemini",
     ],
-    liveUrl: "https://github.com/Verzional/CryptoNotch/releases",
-    githubUrl: "https://github.com/Verzional/CryptoNotch",
+    liveUrl: "https://testflight.apple.com/join/aRNgbs5r",
+    githubUrl: "https://github.com/M7-C5/alcove",
   },
   {
     id: "3",
@@ -126,6 +137,44 @@ export const projectsData: Project[] = [
   },
   {
     id: "5",
+    title: "agy-statusline",
+    categories: ["TOOLS"],
+    images: ["/images/projects/agy-statusline/preview.svg"],
+    desc: "A zero-dependency, sub-5ms terminal statusline binary built for Antigravity CLI. Parses live session telemetry, model effort, quota buckets, subagent states, and context token usage across responsive layout tiers.",
+    techStack: [
+      "Go 1.22",
+      "Cross-Platform CLI",
+      "ANSI / TTY",
+      "Shell Scripting",
+    ],
+    liveUrl: "https://github.com/Verzional/agy-statusline/releases",
+    githubUrl: "https://github.com/Verzional/agy-statusline",
+  },
+  {
+    id: "6",
+    title: "Hackfest 2026",
+    categories: ["WEB"],
+    images: [
+      "/images/projects/hackfest/home.webp",
+      "/images/projects/hackfest/submissions.webp",
+      "/images/projects/hackfest/guidelines.webp",
+    ],
+    desc: "The official competition portal and event platform for Ciputra University's Hackfest 2026. Powers team registration, UI/UX and Hackathon track submissions, finalist workflows, and a Q&A discussion board with role-based admin controls.",
+    techStack: [
+      "Next.js 16 (App Router)",
+      "TypeScript",
+      "PostgreSQL",
+      "Prisma",
+      "NextAuth v4",
+      "Tailwind CSS v4",
+      "Zod",
+      "Cloudinary",
+      "OGL",
+    ],
+    githubUrl: "https://github.com/IMT-SU-25-26/hackfest",
+  },
+  {
+    id: "7",
     title: "Astrocat",
     categories: ["MOBILE", "GAMES"],
     images: [
@@ -146,47 +195,29 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/Verzional/Astrocat",
   },
   {
-    id: "6",
-    title: "Polyfuse",
-    categories: ["GAMES", "MOBILE"],
-    images: [
-      "/images/projects/polyfuse/gameplay.webp",
-      "/images/projects/polyfuse/game-over.webp",
-      "/images/projects/polyfuse/menu.webp",
-    ],
-    desc: "An endless spatial strategy puzzle where players fit geometric polyforms into a 3-axis isometric canvas to trigger cascading line clears. Driven by escalating combo momentum, core haptics, and procedural particle feedback in an addictive arcade loop.",
-    techStack: [
-      "Unity 6",
-      "C#",
-      "Isometric Grid Engine",
-      "Universal Render Pipeline (URP)",
-      "Unity Input System",
-      "Core Haptics",
-    ],
-    githubUrl: "https://github.com/Verzional/Polyfuse",
-  },
-  {
-    id: "7",
-    title: "Count Downcula",
-    categories: ["GAMES"],
-    images: [
-      "/images/projects/count-downcula/gameplay.webp",
-      "/images/projects/count-downcula/shop.webp",
-      "/images/projects/count-downcula/menu.webp",
-    ],
-    desc: "A fast-paced 1v1 rogue-lite arena fighter featuring procedural enemy encounters, precision parry timings, and high-stakes duels. Built with a modular hierarchical state machine and responsive 2D physics.",
-    techStack: [
-      "Unity 6",
-      "C#",
-      "2D Universal Render Pipeline (URP)",
-      "Finite State Machine (FSM)",
-      "Unity Input System",
-      "Unity Test Framework",
-    ],
-    liveUrl: "https://verzional.itch.io/count-downcula",
-  },
-  {
     id: "8",
+    title: "CryptoNotch",
+    categories: ["TOOLS"],
+    images: [
+      "/images/projects/cryptonotch/demo.webp",
+      "/images/projects/cryptonotch/expanded.webp",
+    ],
+    desc: "A native macOS Dynamic Island utility delivering sub-second cryptocurrency market intelligence directly to MacBook camera notches and external displays. Features multiplexed WebSockets across Binance, Coinbase, and Kraken, 22 custom metrics, and Sparkle auto-updates.",
+    techStack: [
+      "Swift",
+      "SwiftUI",
+      "AppKit",
+      "NSPanel",
+      "WebSockets",
+      "Combine",
+      "Sparkle 2",
+      "UserNotifications",
+    ],
+    liveUrl: "https://github.com/Verzional/CryptoNotch/releases",
+    githubUrl: "https://github.com/Verzional/CryptoNotch",
+  },
+  {
+    id: "9",
     title: "IMT SU Hub",
     categories: ["WEB"],
     images: [
@@ -209,7 +240,47 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/IMT-SU-25-26/Web-Main",
   },
   {
-    id: "9",
+    id: "10",
+    title: "Polyfuse",
+    categories: ["GAMES", "MOBILE"],
+    images: [
+      "/images/projects/polyfuse/gameplay.webp",
+      "/images/projects/polyfuse/game-over.webp",
+      "/images/projects/polyfuse/menu.webp",
+    ],
+    desc: "An endless spatial strategy puzzle where players fit geometric polyforms into a 3-axis isometric canvas to trigger cascading line clears. Driven by escalating combo momentum, core haptics, and procedural particle feedback in an addictive arcade loop.",
+    techStack: [
+      "Unity 6",
+      "C#",
+      "Isometric Grid Engine",
+      "Universal Render Pipeline (URP)",
+      "Unity Input System",
+      "Core Haptics",
+    ],
+    githubUrl: "https://github.com/Verzional/Polyfuse",
+  },
+  {
+    id: "11",
+    title: "Count Downcula",
+    categories: ["GAMES"],
+    images: [
+      "/images/projects/count-downcula/gameplay.webp",
+      "/images/projects/count-downcula/shop.webp",
+      "/images/projects/count-downcula/menu.webp",
+    ],
+    desc: "A fast-paced 1v1 rogue-lite arena fighter featuring procedural enemy encounters, precision parry timings, and high-stakes duels. Built with a modular hierarchical state machine and responsive 2D physics.",
+    techStack: [
+      "Unity 6",
+      "C#",
+      "2D Universal Render Pipeline (URP)",
+      "Finite State Machine (FSM)",
+      "Unity Input System",
+      "Unity Test Framework",
+    ],
+    liveUrl: "https://verzional.itch.io/count-downcula",
+  },
+  {
+    id: "12",
     title: "Singaplan",
     categories: ["MOBILE"],
     images: [
@@ -222,7 +293,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/Verzional/Singaplan",
   },
   {
-    id: "10",
+    id: "13",
     title: "12th NPLC VN",
     categories: ["GAMES"],
     images: [

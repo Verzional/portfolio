@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "motion/react";
-import { type Project } from "@/data/projects";
+import { isPortraitProject, type Project } from "@/data/projects";
 import { PersonaActionButton } from "./persona-action-button";
 import { ProjectCarousel } from "./project-carousel";
 import { ProjectInfo } from "./project-info";
@@ -54,7 +54,7 @@ export function ProjectDetails({
   }
 
   // Configure Layout Dimensions
-  const isMobileApp = project.categories.includes("MOBILE");
+  const isMobileApp = isPortraitProject(project);
 
   const containerLayout = isMobileApp
     ? "flex-col xl:flex-row"

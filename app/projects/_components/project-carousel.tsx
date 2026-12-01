@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { type Project } from "@/data/projects";
+import { isPortraitProject, type Project } from "@/data/projects";
 import { useIdlePreload } from "@/hooks/use-idle-preload";
 
 interface ProjectCarouselProps {
@@ -17,16 +17,16 @@ export function ProjectCarousel({
 }: ProjectCarouselProps) {
   const shouldPreload = useIdlePreload();
   const [imageIndex, setImageIndex] = useState(0);
-  const isMobileApp = project?.categories.includes("MOBILE");
+  const isMobileApp = isPortraitProject(project);
 
   // Handle Carousel Navigation
   const handleNextImage = () => {
-    if (!project?.images) return;
+    if (!project?.images?.length) return;
     setImageIndex((prev) => (prev < project.images.length - 1 ? prev + 1 : 0));
   };
 
   const handlePrevImage = () => {
-    if (!project?.images) return;
+    if (!project?.images?.length) return;
     setImageIndex((prev) => (prev > 0 ? prev - 1 : project.images.length - 1));
   };
 
@@ -88,6 +88,7 @@ export function ProjectCarousel({
               alt={`${project.title} screenshot ${imageIndex + 1}`}
               fill={true}
               priority={true}
+              unoptimized={project.images[imageIndex].endsWith(".svg")}
               sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 50vw"
               className="object-cover"
             />
@@ -109,6 +110,7 @@ export function ProjectCarousel({
                 src={img}
                 alt=""
                 fill={true}
+                unoptimized={img.endsWith(".svg")}
                 sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 50vw"
                 className="object-cover"
               />

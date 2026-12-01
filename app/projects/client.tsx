@@ -27,6 +27,9 @@ const ROMAN_NUMERALS = [
   "VIII",
   "IX",
   "X",
+  "XI",
+  "XII",
+  "XIII",
 ];
 
 export function ProjectsClient() {
