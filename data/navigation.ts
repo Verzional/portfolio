@@ -34,7 +34,7 @@ export const menuItems: MenuItem[] = [
   {
     id: "resume",
     label: "Resume",
-    desc: "Official PDF dossier of engineering experience and metrics.",
+    desc: "PDF of engineering experience and metrics.",
     href: "/Valentino-Manuel-Gunawan-Resume.pdf",
     external: true,
   },
