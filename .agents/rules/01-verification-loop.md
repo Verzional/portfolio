@@ -1,28 +1,37 @@
-# Autonomous Verification Protocol
+# Verification Protocol
 
-Every agent working on this codebase must autonomously self-verify before requesting human review or declaring completion.
+Match verification effort to the risk of the change instead of running heavyweight checks by default.
 
-## Verification Gatekeeper
-The primary gatekeeper command is:
-```bash
-pnpm verify
-```
-This runs the dual tiers of static verification:
-1. **Typecheck (`pnpm typecheck`)**: Validates TypeScript contracts and syntax without emitting files (`tsc --noEmit`).
-2. **Lint (`pnpm lint`)**: Validates code conventions, hook dependencies, React strict rules, and formatting (`eslint .`).
+## When to Skip vs. Verify
 
-For full build verification, run:
-```bash
-pnpm build
-```
-This executes `next build` to guarantee production compilation and route generation.
+- **Skip (`pnpm verify` and `pnpm build` not needed):**
+  - Tailwind / CSS class tweaks (spacing, alignment, colors, shadows)
+  - Copy, prose, or non-structural text edits
+  - Static asset updates under `public/` (images, icons, PDFs)
+  - Documentation or agent rule edits (`*.md`)
+- **Run `pnpm verify` (`tsc --noEmit && eslint .`):**
+  - Behavioral logic, component props/state, hooks, utilities, or TypeScript type/interface changes
+- **Run `pnpm build` (`next build`):**
+  - Routing/App Router changes, RSC boundaries, `next.config.*` / dependency changes, or final release validation
 
-## Autonomous Triage Procedure
-If `pnpm verify` fails:
-1. **Read the exact error stack trace**: Extract filename, line number, and error code.
-2. **Do not guess or apply shotgun fixes**: Inspect the broken line in context using `view_file`.
-3. **Fix the root cause natively**:
-   - For type errors: check interface mismatches or missing nullability guards.
-   - For lint errors: satisfy ESLint rules directly. **Never bypass with `// eslint-disable`**.
-4. **Re-run `pnpm verify`**: Confirm the fix resolves the issue with zero regressions.
-5. **Only when all green**: Report outcome with evidence of verification.
+## Gatekeeper Commands
+
+1. **Typecheck & Lint:**
+   ```bash
+   pnpm verify
+   ```
+   Runs `pnpm typecheck` (`tsc --noEmit`) and `pnpm lint` (`eslint .`).
+2. **Production Build:**
+   ```bash
+   pnpm build
+   ```
+   Executes `next build` to verify production compilation and route generation.
+
+## Triage Procedure (When Verification Runs and Fails)
+
+1. **Read the exact error stack trace:** Extract filename, line number, and error code.
+2. **Do not guess:** Inspect the broken line in context before editing.
+3. **Fix the root cause natively:**
+   - For type errors: resolve interface mismatches or nullability guards.
+   - For lint errors: satisfy ESLint rules directly (**never bypass with `// eslint-disable`**).
+4. **Re-run `pnpm verify`** and report the result only when green.

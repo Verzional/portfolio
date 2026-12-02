@@ -26,4 +26,4 @@ When tackling any feature:
 1. **Analyze Context**: Review relevant files, imports, and state management.
 2. **Plan**: Outline proposed changes in text before writing code. (Wait for user approval if the change spans more than 3 files).
 3. **Implement**: Write code adhering to core directives.
-4. **Self-Verification**: Run `pnpm verify` before declaring completion.
+4. **Scoped Verification**: Follow `01-verification-loop.md` — run `pnpm verify` only for behavioral, hook, or type changes, and skip checks for CSS/copy/asset/doc tweaks.

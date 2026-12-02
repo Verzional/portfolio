@@ -42,7 +42,7 @@ Portfolio/
 
 ## 3. Engineering Operating Standards
 
-- **Verification:** Run `pnpm verify` (`tsc --noEmit && eslint .`) after behavioral or type changes, and `pnpm build` when validating production compilation.
+- **Verification:** Follow `.agents/rules/01-verification-loop.md` — skip checks for CSS tweaks, copy, docs, or static assets; run `pnpm verify` (`tsc --noEmit && eslint .`) for behavioral/hook/type changes; run `pnpm build` only for routing, config, or release checks.
 - **No `// eslint-disable`:** Code must natively satisfy ESLint.
 - **React 19 Compiler:** Do not write manual `React.memo`, `useMemo`, or `useCallback` unless required by an ESLint warning.
 - **Portals & Motion:** Import `motion` from `"motion/react"`, avoid Motion's `layout` prop on responsive widths, and portal subpage sidebars via `<SidebarPortal>`.
