@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useMenu } from "@/hooks/use-menu";
 import { useValidIndex } from "@/hooks/use-valid-index";
 import { useCategories } from "@/hooks/use-categories";
 import {
   experienceData,
   experienceCategories,
+  formatExperienceDuration,
   type ExperienceCategory,
+  type StartDate,
 } from "@/data/experience";
 import { SubMenu } from "@/components/sub-menu";
 import { SidebarPortal } from "@/components/sidebar-portal";
@@ -16,8 +18,34 @@ import { PersonaCategoryTab } from "./_components/persona-category-tab";
 import { PersonaExperienceSlot } from "./_components/persona-experience-slot";
 import { PersonaExperienceDetails } from "./_components/persona-experience-details";
 
+const noopSubscribe = () => () => {};
+let cachedClientYearMonth: StartDate | null = null;
+
+function getClientYearMonth(): StartDate | null {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  if (
+    !cachedClientYearMonth ||
+    cachedClientYearMonth.year !== year ||
+    cachedClientYearMonth.month !== month
+  ) {
+    cachedClientYearMonth = { year, month };
+  }
+  return cachedClientYearMonth;
+}
+
+function getServerYearMonth(): StartDate | null {
+  return null;
+}
+
 export function ExperienceClient() {
   const router = useRouter();
+  const currentYearMonth = useSyncExternalStore(
+    noopSubscribe,
+    getClientYearMonth,
+    getServerYearMonth,
+  );
   const { activeCategory, setActiveCategory } =
     useCategories(experienceCategories);
 
@@ -87,11 +115,9 @@ export function ExperienceClient() {
               key={exp.id}
               index={idx}
               isActive={idx === activeIndex}
-              role={exp.role}
-              company={exp.company}
+              role={exp.shortRole ?? exp.role}
+              company={exp.shortCompany ?? exp.company}
               romanNumeral={exp.romanNumeral}
-              durationMonths={exp.durationMonths}
-              status={exp.status}
               onClick={handleExperienceClick}
             />
           ))}
@@ -103,7 +129,14 @@ export function ExperienceClient() {
   return (
     <>
       <SidebarPortal>{sidebarContent}</SidebarPortal>
-      <PersonaExperienceDetails experience={activeExperience} />
+      <PersonaExperienceDetails
+        experience={activeExperience}
+        durationLabel={
+          activeExperience
+            ? formatExperienceDuration(activeExperience, currentYearMonth)
+            : undefined
+        }
+      />
     </>
   );
 }

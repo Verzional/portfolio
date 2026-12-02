@@ -3,16 +3,25 @@ import { Layers, Code, GraduationCap, type LucideIcon } from "lucide-react";
 export type ExperienceCategory = "ENG" | "ACAD";
 export type ExperienceStatus = "ACTIVE" | "CLEARED";
 
+export interface StartDate {
+  year: number;
+  month: number;
+}
+
 export interface ExperienceData {
   id: string;
   romanNumeral: string;
+  arcana?: string;
   categories: ExperienceCategory[];
   role: string;
+  shortRole?: string;
   company: string;
+  shortCompany?: string;
   duration: string;
   durationMonths: string;
+  startDate?: StartDate;
   status: ExperienceStatus;
-  description: string;
+  highlights: string[];
   skills: string[];
 }
 
@@ -28,177 +37,149 @@ export const experienceCategories: ExperienceCategoryItem[] = [
   { id: "ACAD", label: "ACADEMIC", icon: GraduationCap },
 ];
 
+/**
+ * Formats inclusive duration for active roles from a reference calendar month,
+ * falling back to the static duration string for cleared roles or SSR hydration.
+ */
+export function formatExperienceDuration(
+  experience: ExperienceData,
+  referenceYearMonth?: StartDate | null,
+): string {
+  if (
+    experience.status !== "ACTIVE" ||
+    !experience.startDate ||
+    !referenceYearMonth
+  ) {
+    return experience.durationMonths;
+  }
+
+  const totalMonths = Math.max(
+    1,
+    (referenceYearMonth.year - experience.startDate.year) * 12 +
+      (referenceYearMonth.month - experience.startDate.month) +
+      1,
+  );
+
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+  const parts: string[] = [];
+
+  if (years > 0) {
+    parts.push(`${years} ${years === 1 ? "yr" : "yrs"}`);
+  }
+  if (months > 0) {
+    parts.push(`${months} ${months === 1 ? "mo" : "mos"}`);
+  }
+
+  return parts.join(" ");
+}
+
 export const experienceData: ExperienceData[] = [
   {
     id: "1",
     romanNumeral: "I",
+    arcana: "I",
     categories: ["ENG"],
-    role: "iOS Developer",
-    company: "Apple Developer Academy @ UC Surabaya",
+    role: "iOS Engineer",
+    shortRole: "iOS Engineer",
+    company: "Apple Developer Academy @ UC",
+    shortCompany: "ADA @ UC",
     duration: "Mar 2026 - Present",
-    durationMonths: "8 mos",
+    durationMonths: "10 mos",
+    startDate: { year: 2026, month: 3 },
     status: "ACTIVE",
-    description:
-      "Architecting native iOS applications under Apple HIG standards. Engineered spatial computing and 3D scenes with RealityKit, real-time multiplayer networking via GameKit, on-device AI using FoundationModels, and local persistence with SwiftData across TestFlight sprint releases.",
+    highlights: [
+      "Engineered application logic, state management, and SwiftData persistence across 4 native releases.",
+      "Built GameKit peer-to-peer multiplayer syncing player state and physics across up to 8 devices.",
+      "Shipped TestFlight production builds across 5-member agile squads and solo sprints.",
+    ],
     skills: [
       "Swift",
       "SwiftUI",
       "SwiftData",
       "RealityKit",
       "GameKit",
-      "FoundationModels",
+      "TestFlight",
     ],
   },
   {
     id: "2",
     romanNumeral: "II",
+    arcana: "V",
     categories: ["ACAD"],
-    role: "Teaching Assistant - Cyber Security",
-    company: "Universitas Ciputra Surabaya",
-    duration: "Aug 2026 - Present",
-    durationMonths: "3 mos",
+    role: "Computer Science Teaching Assistant",
+    shortRole: "CS Teaching TA",
+    company: "Ciputra University Surabaya",
+    shortCompany: "UC Surabaya",
+    duration: "Feb 2025 - Present",
+    durationMonths: "1 yr 11 mos",
+    startDate: { year: 2025, month: 2 },
     status: "ACTIVE",
-    description:
-      "Facilitating hands-on security laboratories covering penetration testing methodologies, Kali Linux offensive tooling, network packet inspection with Wireshark, port enumeration, cryptographic protocols, and Hack The Box challenges for undergraduate cohorts.",
+    highlights: [
+      "Instructed 200+ students across 6 terms in Database Systems, Web Dev, SE, and Kotlin.",
+      "Mentored cohorts in relational schema design, 3NF normalization, and PostgreSQL query tuning.",
+      "Reviewed weekly labs and semester projects across Java (OOP), Laravel (MVC), and Kotlin.",
+    ],
     skills: [
-      "Teaching",
-      "Penetration Testing",
-      "Kali Linux",
-      "Wireshark",
-      "Cryptography",
+      "PostgreSQL",
+      "Kotlin",
+      "Java (OOP)",
+      "Laravel (MVC)",
+      "Database Systems",
+      "Software Engineering",
     ],
   },
   {
     id: "3",
     romanNumeral: "III",
-    categories: ["ACAD"],
-    role: "Teaching Assistant - Visual Programming",
-    company: "Universitas Ciputra Surabaya",
-    duration: "Aug 2026 - Present",
-    durationMonths: "3 mos",
-    status: "ACTIVE",
-    description:
-      "Instructing undergraduate cohorts in full-stack mobile development. Guided declarative Android UI architecture using Jetpack Compose in Kotlin, asynchronous stream concurrency with Coroutines, REST networking via Retrofit, and backend integration with Express.js (TypeScript).",
+    arcana: "IV",
+    categories: ["ENG"],
+    role: "Lead Full-Stack Engineer",
+    shortRole: "Full-Stack Lead",
+    company: "Informatics Student Union, Ciputra University",
+    shortCompany: "IMT SU @ UC",
+    duration: "Aug 2024 - Jun 2026",
+    durationMonths: "1 yr 11 mos",
+    status: "CLEARED",
+    highlights: [
+      "Migrated 13th NPLC from Laravel to Next.js/TypeScript with Judge0 & WebSockets (833 submissions).",
+      "Directed standards and led 5 developers across Student Union web platforms and 12th NPLC (30+ teams).",
+      "Automated GitHub Actions CI/CD pipelines running Prisma migrations, Next.js builds, and PM2 reloads.",
+    ],
     skills: [
-      "Teaching",
-      "Kotlin",
-      "Jetpack Compose",
-      "Coroutines",
-      "Retrofit",
-      "Express.js (TS)",
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Judge0",
+      "WebSockets",
+      "GitHub Actions",
     ],
   },
   {
     id: "4",
     romanNumeral: "IV",
-    categories: ["ENG"],
-    role: "Technical Lead",
-    company: "IMT Student Union",
-    duration: "Apr 2025 - Jun 2026",
-    durationMonths: "1 yr 3 mos",
-    status: "CLEARED",
-    description:
-      "Directed engineering operations and system architecture across 8 developers. Modernized the 13th NPLC platform to Next.js 15 (cutting page loads by 40%), integrated Judge0 sandboxed runners and WebSockets processing 833+ live submissions, and automated VPS Docker CI/CD pipelines.",
+    arcana: "II",
+    categories: ["ACAD"],
+    role: "B.Sc. in Informatics (GPA: 3.87 / 4.00)",
+    shortRole: "Informatics",
+    company: "Ciputra University Surabaya",
+    shortCompany: "UC Surabaya",
+    duration: "Aug 2023 - Expected Jun 2027",
+    durationMonths: "3 yrs 5 mos",
+    startDate: { year: 2023, month: 8 },
+    status: "ACTIVE",
+    highlights: [
+      "Thesis: Benchmarked Temporal vs. Kafka Saga patterns on Go/Knative serverless across multi-trial load & rollback suites.",
+      "Coursework in Database Systems, Web Dev, Software Engineering & Testing, Cloud Computing, OOP, and DSA.",
+      "Promoted from Technology Division Member to Coordinator (2024–2026), leading platform engineering teams.",
+    ],
     skills: [
+      "Database Systems",
+      "Software Engineering",
+      "Cloud Computing",
+      "Web Development",
+      "Data Structures & Algorithms",
       "Technical Leadership",
-      "System Architecture",
-      "Next.js",
-      "WebSockets",
-      "Docker",
-      "CI/CD",
-    ],
-  },
-  {
-    id: "5",
-    romanNumeral: "V",
-    categories: ["ACAD"],
-    role: "Teaching Assistant - Object-Oriented Programming",
-    company: "Universitas Ciputra Surabaya",
-    duration: "Feb 2025 - Jul 2025",
-    durationMonths: "6 mos",
-    status: "CLEARED",
-    description:
-      "Facilitated laboratory exercises centered on core OOP paradigms—encapsulation, polymorphism, abstraction, and inheritance. Mentored students on essential data structures (trees, graphs, HashMaps, stacks, queues), recursion, and clean-code audits in idiomatic Java.",
-    skills: [
-      "Teaching",
-      "Java",
-      "Object-Oriented Programming",
-      "Data Structures",
-    ],
-  },
-  {
-    id: "6",
-    romanNumeral: "VI",
-    categories: ["ACAD"],
-    role: "Teaching Assistant - Web Development",
-    company: "Universitas Ciputra Surabaya",
-    duration: "Aug 2025 - Jan 2026",
-    durationMonths: "6 mos",
-    status: "CLEARED",
-    description:
-      "Taught backend web development and MVC architecture using PHP and Laravel. Instructed students on relational database design, query execution, data persistence, and secure server-side request lifecycles with MySQL.",
-    skills: [
-      "Teaching",
-      "PHP",
-      "Laravel",
-      "MySQL",
-    ],
-  },
-  {
-    id: "7",
-    romanNumeral: "VII",
-    categories: ["ENG"],
-    role: "Full Stack Engineer",
-    company: "IMT Student Union",
-    duration: "Aug 2024 - Apr 2025",
-    durationMonths: "9 mos",
-    status: "CLEARED",
-    description:
-      "Engineered game client mechanics in Unity (C#) and constructed backend REST APIs in Laravel (PHP) with MySQL persistence for the 12th NPLC visual novel, maintaining zero downtime across 1,500+ live gameplay sessions.",
-    skills: [
-      "Unity",
-      "C#",
-      "Laravel",
-      "PHP",
-      "REST APIs",
-    ],
-  },
-  {
-    id: "8",
-    romanNumeral: "VIII",
-    categories: ["ACAD"],
-    role: "Teaching Assistant - Software Engineering",
-    company: "Universitas Ciputra Surabaya",
-    duration: "Feb 2026 - Jul 2026",
-    durationMonths: "6 mos",
-    status: "CLEARED",
-    description:
-      "Mentored undergraduate cohorts in formal software requirements engineering (gathering, analysis, specification), architectural system design, structural and behavioral UML modeling, and lifecycle governance across the end-to-end SDLC.",
-    skills: [
-      "Teaching",
-      "UML",
-      "Software Architecture",
-      "Requirements Engineering",
-      "SDLC",
-    ],
-  },
-  {
-    id: "9",
-    romanNumeral: "IX",
-    categories: ["ACAD"],
-    role: "Teaching Assistant - Database",
-    company: "Universitas Ciputra Surabaya",
-    duration: "Feb 2026 - Jul 2026",
-    durationMonths: "6 mos",
-    status: "CLEARED",
-    description:
-      "Instructed cohorts in relational schema design, Entity-Relationship Diagrams (ERD), cardinality modeling, 1NF through 5NF mathematical normalization, and complex SQL query execution benchmarks.",
-    skills: [
-      "Teaching",
-      "SQL",
-      "Database Design",
-      "Normalization",
-      "ERD",
     ],
   },
 ];

@@ -6,30 +6,28 @@ import { PersonaAbilityGrid } from "./persona-ability-grid";
 interface PersonaConfidantDossierProps {
   experience: ExperienceData;
   arcana: ArcanaItem;
+  durationLabel?: string;
 }
 
 export function PersonaConfidantDossier({
   experience,
   arcana,
+  durationLabel,
 }: PersonaConfidantDossierProps) {
   const isActiveRole = experience.status === "ACTIVE";
+  const resolvedDuration = durationLabel ?? experience.durationMonths;
 
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, x: 50 },
+        hidden: {},
         visible: {
-          opacity: 1,
-          x: 0,
           transition: {
-            type: "spring",
-            stiffness: 300,
-            damping: 25,
             staggerChildren: 0.06,
           },
         },
       }}
-      className="relative z-10 flex w-full max-w-xl flex-1 flex-col items-stretch md:-ml-10 lg:-ml-12 lg:max-w-2xl xl:-ml-14 xl:max-w-3xl"
+      className="relative flex w-full max-w-xl flex-1 flex-col items-stretch md:-ml-10 lg:-ml-12 lg:max-w-2xl xl:-ml-14 xl:max-w-3xl"
     >
       {/* Company Hanging Tab */}
       <motion.div
@@ -42,9 +40,9 @@ export function PersonaConfidantDossier({
             transition: { type: "spring", stiffness: 350, damping: 22 },
           },
         }}
-        className="relative z-30 -mb-1 self-start md:pl-8 lg:pl-9 xl:pl-10"
+        className="relative z-30 -mb-1 self-start pl-1 md:pl-6 lg:pl-7 xl:pl-8.5"
       >
-        <div className="inline-block skew-x-12 border-3 border-black bg-white px-3 py-1 shadow-[3px_0_0_#d4030d] sm:border-4 sm:px-4">
+        <div className="inline-block skew-x-12 border-3 border-black bg-white bg-clip-padding px-3 py-1 sm:border-4 sm:px-4">
           <span className="block max-w-65 -skew-x-12 truncate font-linux-biolinum text-[10px] font-black tracking-wider text-black uppercase sm:max-w-none sm:text-xs md:text-sm">
             {experience.company}
           </span>
@@ -52,7 +50,22 @@ export function PersonaConfidantDossier({
       </motion.div>
 
       {/* Connected Dossier Body Assembly */}
-      <div className="flex flex-col shadow-[6px_6px_0_#000000] md:shadow-[8px_8px_0_#000000]">
+      <motion.div
+        variants={{
+          hidden: { opacity: 0, x: 50 },
+          visible: {
+            opacity: 1,
+            x: 0,
+            transition: {
+              type: "spring",
+              stiffness: 300,
+              damping: 25,
+              staggerChildren: 0.05,
+            },
+          },
+        }}
+        className="relative z-10 flex flex-col shadow-[6px_6px_0_#000000] md:shadow-[8px_8px_0_#000000]"
+      >
         {/* Role Title And Duration Header */}
         <motion.div
           variants={{
@@ -75,9 +88,7 @@ export function PersonaConfidantDossier({
               {experience.duration}
             </span>
             <span className="ml-1 skew-x-12 bg-black px-2 py-0.5 font-linux-biolinum text-[9px] font-black text-white uppercase shadow-[2px_2px_0_#d4030d] sm:px-2.5 sm:text-[10px]">
-              <span className="block -skew-x-12">
-                {experience.durationMonths}
-              </span>
+              <span className="block -skew-x-12">{resolvedDuration}</span>
             </span>
           </div>
         </motion.div>
@@ -157,20 +168,24 @@ export function PersonaConfidantDossier({
           }}
           className="border-4 border-t-0 border-black bg-black p-4 text-white sm:p-5 md:border-l-0 md:p-6 md:pl-16 lg:pl-18 xl:pl-20"
         >
-          {/* Description Quote */}
-          <div className="flex items-start gap-2 sm:gap-2.5">
-            <span className="mt-0.5 shrink-0 text-base leading-none font-black text-white select-none sm:text-lg">
-              ◤
-            </span>
-            <p className="font-linux-biolinum text-xs leading-relaxed font-medium text-zinc-100 sm:text-sm md:text-base lg:text-lg">
-              {experience.description}
-            </p>
-          </div>
+          {/* Experience Achievement Bullets */}
+          <ul className="space-y-2 sm:space-y-2.5">
+            {experience.highlights.map((highlight) => (
+              <li key={highlight} className="flex items-start gap-2 sm:gap-2.5">
+                <span className="mt-1 shrink-0 text-xs leading-none font-black text-white select-none sm:text-sm">
+                  ◤
+                </span>
+                <span className="font-linux-biolinum text-xs leading-relaxed font-medium text-zinc-100 sm:text-sm md:text-base">
+                  {highlight}
+                </span>
+              </li>
+            ))}
+          </ul>
 
           {/* Confidant Abilities Grid */}
           <PersonaAbilityGrid skills={experience.skills} />
         </motion.div>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

@@ -9,10 +9,12 @@ import { PersonaConfidantDossier } from "./persona-confidant-dossier";
 
 interface PersonaExperienceDetailsProps {
   experience: ExperienceData | null;
+  durationLabel?: string;
 }
 
 export function PersonaExperienceDetails({
   experience,
+  durationLabel,
 }: PersonaExperienceDetailsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +36,7 @@ export function PersonaExperienceDetails({
     );
   }
 
-  const arcana = getArcana(experience.romanNumeral);
+  const arcana = getArcana(experience.arcana ?? experience.romanNumeral);
 
   return (
     <motion.div
@@ -57,7 +59,11 @@ export function PersonaExperienceDetails({
       {/* Confidant Dossier Assembly */}
       <div className="relative my-auto flex w-full max-w-5xl flex-col items-center justify-center gap-6 md:flex-row md:gap-0 lg:max-w-6xl">
         <PersonaTarotCard arcana={arcana} />
-        <PersonaConfidantDossier experience={experience} arcana={arcana} />
+        <PersonaConfidantDossier
+          experience={experience}
+          arcana={arcana}
+          durationLabel={durationLabel}
+        />
       </div>
     </motion.div>
   );

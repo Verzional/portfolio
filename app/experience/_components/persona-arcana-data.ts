@@ -19,12 +19,6 @@ export const arcanaMap: Record<string, ArcanaItem> = {
     french: "LA PAPESSE",
     image: "/images/tarot/II-priestess.webp",
   },
-  III: {
-    arcana: "III",
-    name: "The Empress",
-    french: "L'IMPERATRICE",
-    image: "/images/tarot/III-empress.webp",
-  },
   IV: {
     arcana: "IV",
     name: "The Emperor",
@@ -36,30 +30,6 @@ export const arcanaMap: Record<string, ArcanaItem> = {
     name: "The Hierophant",
     french: "LE PAPE",
     image: "/images/tarot/V-hierophant.webp",
-  },
-  VI: {
-    arcana: "VI",
-    name: "The Lovers",
-    french: "L'AMOUREUX",
-    image: "/images/tarot/VI-lovers.webp",
-  },
-  VII: {
-    arcana: "VII",
-    name: "The Chariot",
-    french: "LE CHARIOT",
-    image: "/images/tarot/VII-chariot.webp",
-  },
-  VIII: {
-    arcana: "VIII",
-    name: "Justice",
-    french: "LA JUSTICE",
-    image: "/images/tarot/VIII-justice.webp",
-  },
-  IX: {
-    arcana: "IX",
-    name: "The Hermit",
-    french: "L'ERMITE",
-    image: "/images/tarot/IX-hermit.webp",
   },
 };
 

@@ -7,8 +7,6 @@ interface PersonaExperienceSlotProps {
   role: string;
   company: string;
   romanNumeral: string;
-  durationMonths: string;
-  status: "ACTIVE" | "CLEARED";
   onClick: (index: number) => void;
   index: number;
 }
@@ -18,8 +16,6 @@ export function PersonaExperienceSlot({
   role,
   company,
   romanNumeral,
-  durationMonths,
-  status,
   onClick,
   index,
 }: PersonaExperienceSlotProps) {
@@ -76,35 +72,17 @@ export function PersonaExperienceSlot({
 
         {/* Middle Text Info */}
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-          {/* Top Row: Organization and Status Badge */}
-          <div className="flex items-center justify-between gap-1.5">
-            <span
-              className={`truncate font-linux-biolinum text-[10px] font-bold tracking-wider uppercase transition-colors ${
-                isActive
-                  ? "font-black text-primary"
-                  : "text-muted group-hover:text-foreground"
-              }`}
-              title={company}
-            >
-              {company}
-            </span>
-
-            {status === "ACTIVE" ? (
-              <span className="shrink-0 -skew-x-12 bg-primary px-1.5 py-0.5 font-linux-biolinum text-[8px] font-black text-foreground uppercase shadow-[1px_1px_0_rgba(0,0,0,0.6)]">
-                <span className="block skew-x-12">ACTIVE</span>
-              </span>
-            ) : (
-              <span
-                className={`shrink-0 -skew-x-12 px-1.5 py-0.5 font-linux-biolinum text-[8px] font-bold tracking-wider uppercase transition-colors ${
-                  isActive
-                    ? "bg-background/20 text-background"
-                    : "border border-foreground/30 text-muted"
-                }`}
-              >
-                <span className="block skew-x-12">{durationMonths}</span>
-              </span>
-            )}
-          </div>
+          {/* Top Row: Organization */}
+          <span
+            className={`truncate font-linux-biolinum text-[10px] font-bold tracking-wider uppercase transition-colors ${
+              isActive
+                ? "font-black text-primary"
+                : "text-muted group-hover:text-foreground"
+            }`}
+            title={company}
+          >
+            {company}
+          </span>
 
           {/* Main Role Title */}
           <h2
