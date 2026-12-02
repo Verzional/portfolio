@@ -24,7 +24,7 @@ export function PersonaTarotCard({ arcana }: PersonaTarotCardProps) {
       className="relative z-20 flex shrink-0 flex-col items-center"
     >
       {/* 3D Angled Major Arcana Tarot Card Anchor */}
-      <div className="relative aspect-53/98 w-36 -rotate-3 cursor-default drop-shadow-[6px_8px_0_#000000] filter select-none sm:w-48 md:w-64 md:drop-shadow-[8px_10px_0_#000000] lg:w-76 xl:w-84">
+      <div className="relative aspect-53/98 w-36 -rotate-3 cursor-default select-none sm:w-48 md:w-64 lg:w-76 xl:w-84">
         <Image
           src={arcana.image}
           alt={`${arcana.arcana} - ${arcana.french}`}
