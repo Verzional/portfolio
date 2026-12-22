@@ -22,7 +22,7 @@ portfolio/
 ├── hooks/                 # Custom hooks (use-menu, use-categories, use-idle-preload, use-valid-index)
 ├── lib/                   # Shared utilities (cn)
 ├── public/                # Static assets (lowercase WebP backgrounds, fonts, resume PDF)
-└── scripts/               # Asset tooling (optimize-image.ts via pnpm optimize-image)
+└── scripts/               # Asset & context tooling (optimize-image.ts, repomix.sh)
 ```
 
 ## Verification & Triage
