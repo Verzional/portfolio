@@ -1,71 +1,44 @@
-# AGENTS.md — Verzional's Portfolio Guide
+# AGENTS.md — Verzional's Portfolio
 
-Welcome to **Verzional's Portfolio**. This file provides a brief overview of the codebase and serves as the entry point to the repository's rules and specialized skills.
+Interactive Yakuza & Persona-inspired developer portfolio (`verzional.com`) showcasing projects, career experience, skills, and socials with tactile keyboard-first game HUD navigation.
 
----
+- **Stack:** Next.js 16 (App Router, `reactCompiler: true`), React 19, TypeScript 5, Tailwind CSS v4, Motion (`motion/react`), `lucide-react`, `pnpm` — Web UI
+- **Branch Flow:** Direct to `main` (optional `preview` / `staging` branches) · Conventional Commits (`feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`; `style` is formatting-only, never CSS/UI) enforced via `.husky/` + `commitlint.config.mjs`; never bypass git hooks (`--no-verify`).
 
-## 1. Project Overview & Tech Stack
+## Directory Map
 
-A Yakuza & Persona 5 inspired interactive developer portfolio showcasing projects, career experience, technical skills, and socials.
-
-- **Framework:** Next.js 16 (App Router, `reactCompiler: true`)
-- **UI & Motion:** React 19, Tailwind CSS v4, Motion (`motion/react`), `lucide-react`
-- **Tooling:** TypeScript, ESLint, Prettier, Husky, Commitlint, `pnpm`
-
----
-
-## 2. Directory Architecture
-
-```
-Portfolio/
+```text
+portfolio/
+├── AGENTS.md
+├── DESIGN.md              # HUD palette, typography, layout & motion tokens
+├── docs/                  # PRD, architecture, tasks, ADR log (Notebook sources)
 ├── .agents/
-│   ├── rules/
-│   │   ├── 00-general-engineering.md    # Safety, VCS discipline, strict typing, pure core
-│   │   ├── 01-verification-loop.md      # Autonomous verification protocol (pnpm verify)
-│   │   ├── 02-web-architecture.md       # Next.js 16, React 19 compiler, Motion, portals
-│   │   ├── 03-ui-ux-design-standards.md # Spacing, WCAG contrast, game HUD & mobile framing
-│   │   └── 04-learned-patterns.md       # Empirical patterns (LP-001 through LP-005)
-│   └── skills/
-│       ├── code-review/SKILL.md         # Adversarial diff & PR checklist
-│       └── perf-audit/SKILL.md          # Bundle, image sizing, LCP & animation audit
-├── app/                                 # App Router pages & route-local _components/
-├── components/                          # Shared shell, Sidebar, SubMenu, SidebarPortal
-├── data/                                # Static TS datasets (projects, experience, skills, socials, navigation)
-├── hooks/                               # Custom hooks (use-menu, use-categories, use-idle-preload)
-├── lib/                                 # Shared utilities
-├── public/                              # Static assets (fonts, images, canonical resume PDF)
-└── scripts/
-    └── optimize-image.ts                # WebP asset conversion utility (pnpm optimize-image)
+│   ├── hooks.json         # Fail-closed PreToolUse secret/lockfile/bloat/force-push guard
+│   ├── rules/             # Trigger-gated rules (stack.md, ui.md, learned-patterns.md)
+│   └── skills/perf-audit/ # Bundle, image sizing, LCP & animation frame-rate audit
+├── app/                   # App Router pages & route-local _components/
+├── components/            # AppShell, Sidebar, SubMenu, SidebarPortal, ControlLegend
+├── data/                  # Static TS datasets (projects, experience, skills, socials, nav)
+├── hooks/                 # Custom hooks (use-menu, use-categories, use-idle-preload, use-valid-index)
+├── lib/                   # Shared utilities (cn)
+├── public/                # Static assets (lowercase WebP backgrounds, fonts, resume PDF)
+└── scripts/               # Asset tooling (optimize-image.ts via pnpm optimize-image)
 ```
 
----
+## Verification & Triage
 
-## 3. Engineering Operating Standards
+- **Skip:** Markdown (`*.md`), comments, `.agents/` edits, static assets under `public/`, or purely cosmetic copy/spacing Tailwind tweaks.
+- **Targeted First:** Run `pnpm typecheck` (`tsc --noEmit`) or `pnpm exec eslint <file>` on affected files before full verification.
+- **Fast (`pnpm verify`):** Required after behavioral code, component props/state, hooks, utilities, or TypeScript type changes (`tsc --noEmit && eslint .`).
+- **Full (`pnpm build`):** Required for App Router/routing changes, RSC boundaries, `next.config.ts` / dependency upgrades, or pre-release validation.
+- **Triage:** Keep passing output concise. On failure, read exact `file:line` output, inspect surrounding code before editing, fix natively (never use `// eslint-disable` or `@ts-ignore`), and re-run until green.
 
-- **Verification:** Follow `.agents/rules/01-verification-loop.md` — skip checks for CSS tweaks, copy, docs, or static assets; run `pnpm verify` (`tsc --noEmit && eslint .`) for behavioral/hook/type changes; run `pnpm build` only for routing, config, or release checks.
-- **No `// eslint-disable`:** Code must natively satisfy ESLint.
-- **React 19 Compiler:** Do not write manual `React.memo`, `useMemo`, or `useCallback` unless required by an ESLint warning.
-- **Portals & Motion:** Import `motion` from `"motion/react"`, avoid Motion's `layout` prop on responsive widths, and portal subpage sidebars via `<SidebarPortal>`.
-- **External Links:** Always include `"noopener,noreferrer"` on `window.open(..., "_blank")` and `target="_blank"` links.
+## Reference Index (Read On Demand)
 
----
-
-## 4. Conventional Commit Standards
-
-| Type | Description |
-| :--- | :--- |
-| `feat` | New functionality, layout additions, or major responsive CSS changes |
-| `fix` | Bug fixes, layout fixes, or asset resolution fixes |
-| `refactor` | Code restructuring without functional change |
-| `style` | Code formatting only (whitespace, semicolons) — never CSS/UI changes |
-| `perf` | Performance optimizations |
-| `docs` | Documentation changes |
-| `chore` | Build scripts, tooling, or configuration |
-
----
-
-## 5. Domain Rules & Specialized Skills
-
-Consult `.agents/rules/` for domain invariants and `.agents/skills/` for focused audits:
-- **Code Review** (`.agents/skills/code-review/SKILL.md`): Adversarial diff review before presenting changes.
-- **Performance Audit** (`.agents/skills/perf-audit/SKILL.md`): Image sizing, bundle weight, LCP, and animation frame rate checks.
+- `docs/ARCHITECTURE.md` — System map, `<AppShell>`/`<SidebarPortal>` boundaries, data flow, invariants
+- `docs/TASKS.md` — Active backlog & Definition of Done
+- `docs/PRD.md` — Scope, pages, keyboard UX flows, acceptance criteria, non-goals
+- `docs/DECISIONS.md` — Append-only ADR log
+- `DESIGN.md` — Visual tokens, typography, HUD geometry & responsive layout spec
+- `.agents/rules/learned-patterns.md` — Empirical post-mortems (`LP-001`–`LP-007`)
+- `.agents/skills/perf-audit/SKILL.md` — Bundle, image sizing, LCP & animation audit skill
