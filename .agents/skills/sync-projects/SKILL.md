@@ -1,0 +1,113 @@
+---
+name: sync-projects
+description: Curated dev-time workflow to refresh existing portfolio projects, run evidence-backed tech-stack audits, inspect optional local clones, and evaluate new GitHub repos using the black-box snapshot script.
+disable-model-invocation: true
+---
+
+# Sync Projects (Curated GitHub Pipeline)
+
+Keep `data/projects.ts` strictly curated, 100% factual, readable, and aligned with ADR-004 (static TypeScript datasets — zero runtime GitHub API calls or CMS dependencies).
+
+## Hard Rules
+
+- **Never** run raw `gh api` calls, `gh repo view`, or read lockfiles (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `Cargo.lock`, `go.sum`, `Podfile.lock`, `composer.lock`), `.env*`, keys/certs, or raw `.xcodeproj/project.pbxproj` files.
+- **Always** use `pnpm github-snapshot` as the sole GitHub and local-clone intake layer.
+- **Never** guess, invent, or silently keep unverified `techStack` items or feature claims.
+- **Never** hardcode local machine paths in any committed file.
+- **Never** place a `PRIVATE` repo URL into public `githubUrl` unless the user explicitly overrides it.
+- **Never** auto-commit or push changes.
+
+## Workflow
+
+### 1. Black-Box Curated Intake (Full Roster)
+
+Choose the exact command matching the invocation:
+
+- **Default (`/sync-projects`):**
+  Run `pnpm github-snapshot`. This deep-enriches existing GitHub-linked entries (`existingProjects`), includes `unlinkedProjects` for full-roster auditing, and checks any public repo tagged with `curatedTopic` from `scripts/github-sync.config.json`.
+- **Explicit add (`/sync-projects --add owner/repo`):**
+  Run `pnpm github-snapshot --add owner/repo` (add `--only-added` when the user only wants to add without auditing older entries). Repeat `--add` for multiple repos.
+- **Local-clone inspection (`--local <target>=<dir>`, repeatable):**
+  Pass `--local <id-or-slug-or-owner/repo>=<dir>` to safely scan manifests, README, and `.swift` import headers (depth <= 3; lockfiles, `.env*`, secrets, build dirs, and `.pbxproj` skipped automatically). Works for both GitHub-linked repos (e.g., Xcode/nested projects) and `unlinkedProjects` (e.g., `Count Downcula`, `12th NPLC VN`). Never persist local paths into repository files.
+- **Discovery triage (`/sync-projects --discover`):**
+  1. Run `pnpm github-snapshot --discover` (metadata-only, no READMEs or manifests).
+  2. Present a compact ranked table of quality-scored candidates (`fullName`, `score`, `signals`, `language`, `pushedAt`, `description`).
+  3. Ask the user which candidates to **Promote**, **Ignore permanently** (add to `ignoreRepos` in `scripts/github-sync.config.json`), or **Skip**.
+  4. Only after the user picks repos to promote, run:
+     `pnpm github-snapshot --only-added --add <repo1> --add <repo2>`
+     to fetch deep stack/README data solely for the chosen repos.
+
+### 2. Schema, Roster & Evidence Audit
+
+Read `data/projects.ts` and `app/projects/client.tsx` to verify the live:
+
+- `ProjectCategory` union and `ProjectLayout` type
+- Sequential `id` numbering and current roster count (audit **every** entry: both `existingProjects` and `unlinkedProjects`)
+- `ROMAN_NUMERALS` ceiling in `app/projects/client.tsx`
+- Any `missingImages` or existing candidate directories reported by the snapshot JSON
+- Every entry's `evidenceAudit` (`evidenceLevel`, `verifiedTags`, `unverifiedTags`, `gaps`)
+
+### 3. Zero-Guessing & Local-Clone Fallback Gate (Mandatory)
+
+Whenever **any** project has:
+
+- `evidenceLevel: "LOW"`
+- empty `stackSignals`
+- one or more `unverifiedTags`
+- a missing or very short README
+- a `fetchError`
+- or is unlinked without a local scan
+
+**Stop and ask the user before proposing final edits for that project.** Offer two concrete options:
+
+1. **Quick chat answers:** Ask 1–2 targeted questions to verify the exact stack, feature, or link directly.
+2. **Local-clone scan:** Ask the user to clone/point to a local folder, then re-run:
+   `pnpm github-snapshot --local <id-or-slug>=<path>`
+   (without ever writing that path into committed files).
+
+### 4. Plain-English Description Standard (Anti-Jargon)
+
+Every proposed `desc` edit must follow these rules:
+
+- Write **1–2 short, natural sentences** anyone (recruiter or engineer) understands immediately.
+- Cover plainly: **what the app is**, **what someone does with it**, and **one concrete, verified feature**.
+- **Ban inflated buzzwords and filler phrasing**, including phrases like:
+  - *"high-concurrency evaluation engine"*
+  - *"sub-second telemetry"*
+  - *"synthesizes tailored..."*
+  - *"escalating combo momentum"*
+  - *"modular hierarchical state machine"*
+  - *"multi-band reasoning breakdowns"*
+  - *"powered by"* filler
+- **Example:**
+  - **Bad:** *"A high-concurrency competitive programming evaluation engine featuring sub-second live leaderboard telemetry."*
+  - **Good:** *"A web platform for running programming contests where participants submit code, get automatic test results, and track live rankings."*
+
+### 5. Numbered Confirmation Gate (Mandatory Before Any Edit)
+
+Present proposed changes as a concise numbered checklist and wait for explicit user approval before modifying files:
+
+1. **Full-Roster Audit (Both `existingProjects` and `unlinkedProjects`):** For each project, show:
+   - `Evidence:` `HIGH` / `PARTIAL` / `LOW` (+ any gaps)
+   - `Verified:` tags backed by `stackSignals`, `languages`, `readmeSummary`, local scan, or user answer
+   - `Added:` newly evidenced tags worth adding
+   - `Removed/Unverified (needs confirmation):` existing tags with zero proof in fetched files
+   - `Plain-English Description:` proposed copy (only if improving clarity or fixing inaccurate claims)
+   - `liveUrl:` preserve active TestFlight / itch.io links unless superseded
+2. **New Curated Projects** (from `--add`, `portfolio` topic, or promoted `--discover` picks): For each repo, ask the user to confirm:
+   - `categories` (drawn strictly from the live `ProjectCategory` union)
+   - `layout` (`portrait` vs `landscape`)
+   - Placement (insert/reorder vs. **swap out** a lower-priority project to keep the roster tight; if total projects would exceed `ROMAN_NUMERALS.length`, explicitly ask whether to swap an older entry or extend `ROMAN_NUMERALS` in `app/projects/client.tsx`)
+   - **Screenshot source** (zero broken images: optimize user-provided assets via `pnpm optimize-image` into `public/images/projects/<slug>/` with strictly lowercase filenames, or defer adding the entry until screenshots exist)
+   - **Visibility check:** flag any repo with `visibility: "PRIVATE"` and omit `githubUrl` unless the user explicitly overrides.
+3. **Ignore List Updates** (if `--discover` ran): List exact `owner/name` entries to append to `scripts/github-sync.config.json` `ignoreRepos`.
+
+### 6. Apply & Verify
+
+After approval:
+
+1. Apply only approved edits to `data/projects.ts` (plus `scripts/github-sync.config.json` `ignoreRepos` and `app/projects/client.tsx` `ROMAN_NUMERALS` if approved).
+2. Keep `id` strings sequential (`"1"`, `"2"`, ...) matching roster order.
+3. Run `pnpm verify` (and `pnpm build` if new projects, UI code, or images were added).
+4. If new screenshots were added, remind the user to run `/perf-audit` (`T-003`).
+5. Stop without committing so the user can review and test.

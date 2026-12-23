@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "verify": "pnpm typecheck && pnpm lint",
     "optimize-image": "tsx scripts/optimize-image.ts",
+    "github-snapshot": "tsx scripts/github-projects-snapshot.ts",
     "prepare": "husky"
   },
   "dependencies": {
