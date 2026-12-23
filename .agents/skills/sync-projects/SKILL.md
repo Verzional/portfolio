@@ -84,23 +84,21 @@ Apply this policy consistently across every entry (no hard cap per project — r
   `Language → Framework / Engine → Standout Core / AI / Realtime Tech → Database / ORM → Auth → Styling / UI / Visuals → Helpers / Media / Infra`
   (For dual-stack projects like game + backend, group each stack's `Language → Framework / Engine` in sequence and end with the database.)
 
-### 4. Plain-English Description Standard (Anti-Jargon)
+### 4. Description Standard (Sharp, Concise, No Stack Names)
 
 Every proposed `desc` edit must follow these rules:
 
-- Write **1–2 short, natural sentences** anyone (recruiter or engineer) understands immediately.
-- Cover plainly: **what the app is**, **what someone does with it**, and **one concrete, verified feature**.
-- **Ban inflated buzzwords and filler phrasing**, including phrases like:
-  - *"high-concurrency evaluation engine"*
-  - *"sub-second telemetry"*
-  - *"synthesizes tailored..."*
-  - *"escalating combo momentum"*
-  - *"modular hierarchical state machine"*
-  - *"multi-band reasoning breakdowns"*
-  - *"powered by"* filler
-- **Example:**
-  - **Bad:** *"A high-concurrency competitive programming evaluation engine featuring sub-second live leaderboard telemetry."*
-  - **Good:** *"A web platform for running programming contests where participants submit code, get automatic test results, and track live rankings."*
+- Write **2 short, crisp sentences (~20–32 words total)** with a confident, grounded engineering voice — plain enough for recruiters, sharp enough for engineers.
+- Cover **what the product is** and its **standout verified capabilities**.
+- **Never duplicate `techStack` names inside `desc`:** Do **not** mention languages, frameworks, engines, databases, protocols, libraries, or updaters (e.g., omit `libghostty`, `SQLite`, `Judge0`, `WebSocket`, `RoomPlan`, `Gemini`, `Go`, `SpriteKit`, `GameKit`, `Sparkle`, `Unity`, `URP`, `SwiftData`, `Laravel`, `MySQL`, `GSAP`). Let `techStack` carry stack labels; let `desc` describe capabilities.
+- **Avoid both extremes:**
+  - **No dumbed-down tutorial phrasing:** Avoid *"a web app that helps X do Y"*, *"where players..."*, *"so you can browse without a connection"*, or similar filler that makes real engineering sound like a toy app.
+  - **No buzzword soup / filler:** Avoid *"high-concurrency evaluation engine"*, *"sub-second telemetry"*, *"synthesizes tailored..."*, *"escalating combo momentum"*, *"modular hierarchical state machine"*, *"multi-band reasoning breakdowns"*, *"powered by"*.
+- **Examples:**
+  - **Buzzwordy (Bad):** *"A high-concurrency competitive programming evaluation engine featuring sub-second live leaderboard telemetry."*
+  - **Dumbed down (Bad):** *"A web platform for running programming contests where participants submit code, get automatic test results, and track live rankings."*
+  - **Stack leak (Bad):** *"Competitive programming platform supporting sandboxed Judge0 code execution and real-time WebSocket leaderboards."*
+  - **Good:** *"Competitive programming platform with sandboxed code execution, automated test evaluation, and real-time leaderboards. Includes full admin tooling for problem authoring, test cases, and contest management."*
 
 ### 5. Numbered Confirmation Gate (Mandatory Before Any Edit)
 
@@ -112,13 +110,13 @@ Present proposed changes as a concise numbered checklist and wait for explicit u
    - `Added:` newly evidenced tags worth adding
    - `Noise to prune:` any tags surfaced in `evidenceAudit.noiseTags`
    - `Removed/Unverified (needs confirmation):` existing tags with zero proof in fetched files or local source
-   - `Plain-English Description:` proposed copy (only if improving clarity or fixing inaccurate claims)
+   - `Description:` proposed copy (only if improving clarity, conciseness, voice, or fixing inaccurate claims — no jargon, no stack names)
    - `liveUrl:` preserve active TestFlight / itch.io / release links unless superseded; skip retired prod apps in `retiredHomepageProjects`
 2. **New Curated Projects** (from `--add`, `portfolio` topic, or promoted `--discover` picks): For each repo, ask the user to confirm:
    - `categories` (drawn strictly from the live `ProjectCategory` union)
    - `layout` (`portrait` vs `landscape`)
    - Placement (insert/reorder vs. **swap out** a lower-priority project to keep the roster tight; if total projects would exceed `ROMAN_NUMERALS.length`, explicitly ask whether to swap an older entry or extend `ROMAN_NUMERALS` in `app/projects/client.tsx`)
-   - **Screenshot source** (zero broken images: optimize user-provided assets via `pnpm optimize-image` into `public/images/projects/<slug>/` with strictly lowercase filenames, or defer adding the entry until screenshots exist)
+   - **Screenshot source** (zero broken images: copy user-provided assets to `public/images/projects/<slug>/` with strictly lowercase filenames and optimize via `pnpm optimize-image <path> <width> <height> 85` matching the source aspect ratio, since the script overwrites in place and defaults to `1920x1080`; or defer adding the entry until screenshots exist)
    - **Visibility check:** flag any repo with `visibility: "PRIVATE"` and omit `githubUrl` unless the user explicitly overrides.
 3. **Ignore List Updates** (if `--discover` ran): List exact `owner/name` entries to append to `scripts/github-sync.config.json` `ignoreRepos`.
 
