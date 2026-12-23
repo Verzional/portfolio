@@ -27,7 +27,7 @@ flowchart TD
 - `hooks/` -> React / Next navigation / pure helpers only (no UI component imports).
 - `data/` -> Pure TypeScript types and static datasets only (zero React/DOM dependencies).
 - `lib/` -> Pure utility helpers (`cn` via `clsx` + `tailwind-merge`).
-- `scripts/` -> Standalone developer tooling (`optimize-image.ts` via `tsx`).
+- `scripts/` -> Standalone developer tooling (`optimize-image.ts`, `github-projects-snapshot.ts` + `github-sync.config.json`, `repomix.sh` via `tsx`).
 
 ## 3. Core Data Flow & State Ownership
 
@@ -36,6 +36,7 @@ flowchart TD
 - **Portal Synchronization:** `components/sidebar-portal.tsx` uses a `requestAnimationFrame` mount loop to resolve `#sidebar-root` safely across Motion's `<AnimatePresence mode="wait">` transitions.
 - **Interactive Menu State:** Subpages manage active categories, item selection, index clamping, and keyboard bindings (`W/S`, `A/D`, `Q/E`, `Enter`, `Esc`) through `hooks/use-categories.ts`, `hooks/use-menu.ts`, and `hooks/use-valid-index.ts`.
 - **Idle Preloading:** `hooks/use-idle-preload.ts` defers rendering hidden background `<Image>` tags until browser idle so route/hover transitions remain instantaneous without blocking LCP.
+- **Dev-Time Curated Project Sync (ADR-004):** `scripts/github-projects-snapshot.ts` (`pnpm github-snapshot`) reads `scripts/github-sync.config.json` and uses the local `gh` CLI at dev time to emit compact, bounded metadata/stack/README digests with per-project evidence audits (`evidenceLevel`, `verifiedTags`, `unverifiedTags`, `gaps`) and an optional safe `--local <target>=<dir>` inspection fallback (manifests + bounded `.swift` import headers; lockfiles, `.env*`, build dirs, and `.pbxproj` skipped) for `.agents/skills/sync-projects/SKILL.md` (`/sync-projects`). Zero runtime GitHub API calls, server routes, or CMS dependencies enter the Next.js bundle.
 - **Standalone Routes:** `/privacy` bypasses the split HUD chrome inside `AppShell` to render a standard scrollable document container.
 
 ## 4. Non-Negotiable Invariants

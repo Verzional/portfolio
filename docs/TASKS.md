@@ -6,7 +6,7 @@
 ## Active Sprint / Next Up
 
 - [ ] **T-001:** Verify workspace `PreToolUse` guard hook registration in `agy` (`/hooks`) — _Files:_ `.agents/hooks.json`, `.agents/hooks/pre-tool-guard.sh` · _Verify:_ `/hooks`
-- [ ] **T-002:** Keep `data/projects.ts`, `data/experience.ts`, and `public/Valentino-Manuel-Gunawan-Resume.pdf` synchronized with latest shipped work — _Files:_ `data/`, `public/` · _Verify:_ `pnpm verify`
+- [ ] **T-002:** Keep `data/projects.ts` (via `pnpm github-snapshot` / `/sync-projects`), `data/experience.ts`, and `public/Valentino-Manuel-Gunawan-Resume.pdf` synchronized with latest shipped work — _Files:_ `data/`, `public/` · _Verify:_ `pnpm verify`
 
 ## Backlog
 
