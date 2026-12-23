@@ -28,7 +28,9 @@ Choose the exact command matching the invocation:
 - **Explicit add (`/sync-projects --add owner/repo`):**
   Run `pnpm github-snapshot --add owner/repo` (add `--only-added` when the user only wants to add without auditing older entries). Repeat `--add` for multiple repos.
 - **Local-clone inspection (`--local <target>=<dir>`, repeatable):**
-  Pass `--local <id-or-slug-or-owner/repo>=<dir>` to safely scan manifests, README, and `.swift` import headers (depth <= 3; lockfiles, `.env*`, secrets, build dirs, and `.pbxproj` skipped automatically). Works for both GitHub-linked repos (e.g., Xcode/nested projects) and `unlinkedProjects` (e.g., `Count Downcula`, `12th NPLC VN`). Never persist local paths into repository files.
+  Pass `--local <id-or-slug-or-owner/repo>=<dir>` to safely scan manifests, README, `.swift` imports/patterns, Laravel `config/database.php`, TS realtime config (`Soketi`), and Unity `Assets/Scripts` signals (depth <= 4; lockfiles, `.env*`, secrets, build dirs, `reference-project` docs, and `.pbxproj` skipped automatically). Works for both GitHub-linked repos and `unlinkedProjects`. Never persist local paths into repository files.
+  - **Crawl first, ask last:** When a user provides a local directory and a tag still shows as unverified in the snapshot JSON, run targeted safe read-only checks directly on the local source (still excluding lockfiles, `.env*`, keys/certs, `.pbxproj`, and unrelated user papers/reference docs) before asking the user to confirm it.
+  - **Local source beats stale remote README:** When `--local` is provided and conflicts with GitHub's README (e.g., older exchange lists), treat the local source code as the source of truth.
 - **Discovery triage (`/sync-projects --discover`):**
   1. Run `pnpm github-snapshot --discover` (metadata-only, no READMEs or manifests).
   2. Present a compact ranked table of quality-scored candidates (`fullName`, `score`, `signals`, `language`, `pushedAt`, `description`).
@@ -45,7 +47,10 @@ Read `data/projects.ts` and `app/projects/client.tsx` to verify the live:
 - Sequential `id` numbering and current roster count (audit **every** entry: both `existingProjects` and `unlinkedProjects`)
 - `ROMAN_NUMERALS` ceiling in `app/projects/client.tsx`
 - Any `missingImages` or existing candidate directories reported by the snapshot JSON
-- Every entry's `evidenceAudit` (`evidenceLevel`, `verifiedTags`, `unverifiedTags`, `gaps`)
+- Every entry's `evidenceAudit` (`evidenceLevel`, `verifiedTags`, `unverifiedTags`, `noiseTags`, `gaps`)
+- Config-backed exceptions in `scripts/github-sync.config.json`:
+  - `retiredHomepageProjects` (`liveUrlStatus: "retired"`): do **not** propose adding `homepageUrl` as `liveUrl`
+  - `noLocalRepoProjects` (`localRepoUnavailable: true`): do **not** block waiting for a local clone; keep existing tags untouched and audit description only
 
 ### 3. Zero-Guessing & Local-Clone Fallback Gate (Mandatory)
 
@@ -58,12 +63,26 @@ Whenever **any** project has:
 - a `fetchError`
 - or is unlinked without a local scan
 
-**Stop and ask the user before proposing final edits for that project.** Offer two concrete options:
+**Exceptions:** Skip the block for entries listed in `noLocalRepoProjects` (keep tags untouched, audit description only), and exhaust safe targeted searches inside any already-provided `--local` directory before asking the user about individual unverified tags.
+
+Otherwise, **stop and ask the user before proposing final edits for that project.** Offer two concrete options:
 
 1. **Quick chat answers:** Ask 1–2 targeted questions to verify the exact stack, feature, or link directly.
 2. **Local-clone scan:** Ask the user to clone/point to a local folder, then re-run:
    `pnpm github-snapshot --local <id-or-slug>=<path>`
    (without ever writing that path into committed files).
+
+### 3.5. Tag Pruning & Ordering Standard
+
+Apply this policy consistently across every entry (no hard cap per project — remove noise only, keep meaningful headline tech):
+
+- **Remove low-level / implicit OS & plumbing frameworks:** `ImageIO`, `AVFoundation`, `Metal`, `CoreGraphics`, `QuartzCore`, `NSPanel`, `Combine`, `UserNotifications`, `Observation`.
+- **Remove non-headline helper, feature, or test noise:** `Unity Test Framework`, `QR Scanner`, `ANSI / TTY`, `Shell Scripting`.
+- **Keep version labels as-is** (e.g., `Next.js 16 (App Router)`, `Swift 6`, `Go 1.22`, `Sparkle 2`).
+- **Keep `Pusher` + `Soketi` together** when both are actively used.
+- **Order `techStack` by impact & stack theme:**
+  `Language → Framework / Engine → Standout Core / AI / Realtime Tech → Database / ORM → Auth → Styling / UI / Visuals → Helpers / Media / Infra`
+  (For dual-stack projects like game + backend, group each stack's `Language → Framework / Engine` in sequence and end with the database.)
 
 ### 4. Plain-English Description Standard (Anti-Jargon)
 
@@ -91,9 +110,10 @@ Present proposed changes as a concise numbered checklist and wait for explicit u
    - `Evidence:` `HIGH` / `PARTIAL` / `LOW` (+ any gaps)
    - `Verified:` tags backed by `stackSignals`, `languages`, `readmeSummary`, local scan, or user answer
    - `Added:` newly evidenced tags worth adding
-   - `Removed/Unverified (needs confirmation):` existing tags with zero proof in fetched files
+   - `Noise to prune:` any tags surfaced in `evidenceAudit.noiseTags`
+   - `Removed/Unverified (needs confirmation):` existing tags with zero proof in fetched files or local source
    - `Plain-English Description:` proposed copy (only if improving clarity or fixing inaccurate claims)
-   - `liveUrl:` preserve active TestFlight / itch.io links unless superseded
+   - `liveUrl:` preserve active TestFlight / itch.io / release links unless superseded; skip retired prod apps in `retiredHomepageProjects`
 2. **New Curated Projects** (from `--add`, `portfolio` topic, or promoted `--discover` picks): For each repo, ask the user to confirm:
    - `categories` (drawn strictly from the live `ProjectCategory` union)
    - `layout` (`portrait` vs `landscape`)
