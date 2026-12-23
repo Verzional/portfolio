@@ -559,6 +559,35 @@ describe("auditProjectEvidence", () => {
     assert.ok(emptyRemote.gaps.some((g) => g.includes("No manifest signals")));
     assert.ok(emptyRemote.gaps.some((g) => g.includes("README is missing")));
   });
+
+  it("flags noise-policy tags and suppresses local-scan gaps when localRepoUnavailable is true", () => {
+    const noisy = auditProjectEvidence(
+      ["Swift 6", "SwiftUI", "ImageIO", "AVFoundation", "Unity Test Framework"],
+      {
+        stackSignals: ["SwiftUI", "Unity Test Framework"],
+        languages: ["Swift"],
+        readmeSummary: "A rich enough README description that explains what the app does and every single major feature for reviewers and engineers alike.",
+        description: null,
+      },
+    );
+    assert.deepEqual(noisy.noiseTags, [
+      "ImageIO",
+      "AVFoundation",
+      "Unity Test Framework",
+    ]);
+    assert.ok(noisy.gaps.some((g) => g.includes("flagged by noise policy")));
+
+    const unavailable = auditProjectEvidence(["Unity WebGL", "C#"], {
+      stackSignals: [],
+      languages: [],
+      readmeSummary: "",
+      description: null,
+      isUnlinked: true,
+      localRepoUnavailable: true,
+    });
+    assert.equal(unavailable.evidenceLevel, "LOW");
+    assert.equal(unavailable.gaps.length, 0);
+  });
 });
 
 describe("scanLocalProjectDir", () => {
@@ -621,5 +650,68 @@ describe("scanLocalProjectDir", () => {
     assert.ok(!result.manifestsFound.some((m) => m.includes("pbxproj")));
     assert.ok(!result.manifestsFound.some((m) => m.includes("node_modules")));
     assert.ok(result.readmeSummary.includes("Sample Local App"));
+  });
+
+  it("detects source-level Gemini, WebSockets, Soketi, Laravel MySQL, Unity signals and ignores reference-project READMEs", () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "portfolio-sync-source-"));
+    try {
+      const swiftDir = path.join(fixtureRoot, "Sources", "Services");
+      const tsLibDir = path.join(fixtureRoot, "src", "lib");
+      const laravelCfgDir = path.join(fixtureRoot, "config");
+      const unityPkgDir = path.join(fixtureRoot, "Packages");
+      const unityScriptsDir = path.join(fixtureRoot, "Assets", "Scripts");
+      const refDocsDir = path.join(fixtureRoot, "Assets", "docs", "reference-project");
+
+      mkdirSync(swiftDir, { recursive: true });
+      mkdirSync(tsLibDir, { recursive: true });
+      mkdirSync(laravelCfgDir, { recursive: true });
+      mkdirSync(unityPkgDir, { recursive: true });
+      mkdirSync(unityScriptsDir, { recursive: true });
+      mkdirSync(refDocsDir, { recursive: true });
+
+      writeFileSync(
+        path.join(swiftDir, "AIService.swift"),
+        'import Foundation\nlet url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"\nvar task: URLSessionWebSocketTask?\n',
+      );
+      writeFileSync(
+        path.join(tsLibDir, "pusher.ts"),
+        "export const host = process.env.NEXT_PUBLIC_SOKETI_HOST;\n",
+      );
+      writeFileSync(
+        path.join(laravelCfgDir, "database.php"),
+        "<?php return ['connections' => ['mysql' => ['driver' => 'mysql']]];\n",
+      );
+      writeFileSync(
+        path.join(unityPkgDir, "manifest.json"),
+        JSON.stringify({
+          dependencies: {
+            "com.unity.timeline": "1.8.6",
+            "com.unity.inputsystem": "1.11.2",
+          },
+        }),
+      );
+      writeFileSync(
+        path.join(unityScriptsDir, "GameLoop.cs"),
+        "// 3-axis isometric board\nHapticFeedbackManager.Instance?.PlayLight();\n",
+      );
+      writeFileSync(
+        path.join(refDocsDir, "README.md"),
+        "# Reference Project — Should Be Ignored\n\nThis doc is from another project and must never pollute readmeSummary.\n",
+      );
+
+      const scan = scanLocalProjectDir(fixtureRoot);
+      assert.ok(scan.stackSignals.includes("Google Gemini"));
+      assert.ok(scan.stackSignals.includes("WebSockets"));
+      assert.ok(scan.stackSignals.includes("Soketi"));
+      assert.ok(scan.stackSignals.includes("MySQL"));
+      assert.ok(scan.stackSignals.includes("Core Haptics"));
+      assert.ok(scan.stackSignals.includes("Isometric Grid Engine"));
+      assert.ok(scan.stackSignals.includes("Unity Input System"));
+      assert.ok(!scan.stackSignals.includes("Timeline"));
+      assert.equal(scan.readmeSummary, "");
+      assert.ok(!scan.manifestsFound.some((m) => m.includes("reference-project")));
+    } finally {
+      rmSync(fixtureRoot, { recursive: true, force: true });
+    }
   });
 });

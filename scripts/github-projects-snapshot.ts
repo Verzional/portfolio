@@ -16,9 +16,10 @@ const DEFAULT_LIMIT = 40;
 const DEFAULT_README_MAX_CHARS = 1500;
 const MAX_EXEC_BUFFER = 16 * 1024 * 1024;
 const SAFE_GITHUB_SEGMENT = /^[A-Za-z0-9._-]+$/;
-const LOCAL_SCAN_MAX_DEPTH = 3;
+const LOCAL_SCAN_MAX_DEPTH = 4;
 const MAX_SWIFT_FILES = 80;
 const MAX_SWIFT_HEADER_LINES = 40;
+const MAX_SOURCE_SCAN_FILES = 120;
 
 const LOCAL_SKIP_DIRS = new Set([
   ".git",
@@ -34,6 +35,30 @@ const LOCAL_SKIP_DIRS = new Set([
   "pods",
   ".build",
   ".codegraph",
+]);
+
+const NOISY_DOC_SEGMENTS = [
+  "reference-project",
+  "/docs/reference",
+  "/examples/",
+  "/fixtures/",
+  "/vendor/",
+];
+
+const NOISE_TECH_TAGS = new Set([
+  "imageio",
+  "avfoundation",
+  "metal",
+  "coregraphics",
+  "quartzcore",
+  "nspanel",
+  "combine",
+  "usernotifications",
+  "observation",
+  "unity test framework",
+  "qr scanner",
+  "ansi / tty",
+  "shell scripting",
 ]);
 
 const LOCKFILE_NAMES = new Set([
@@ -66,6 +91,8 @@ export interface SyncConfig {
   orgs: string[];
   curatedTopic: string;
   ignoreRepos: string[];
+  retiredHomepageProjects: string[];
+  noLocalRepoProjects: string[];
 }
 
 export interface ParsedGithubRepo {
@@ -144,12 +171,14 @@ export interface EvidenceAuditInput {
   hasLocalScan?: boolean;
   hasFetchError?: boolean;
   isUnlinked?: boolean;
+  localRepoUnavailable?: boolean;
 }
 
 export interface EvidenceAuditResult {
   evidenceLevel: "HIGH" | "PARTIAL" | "LOW";
   verifiedTags: string[];
   unverifiedTags: string[];
+  noiseTags: string[];
   gaps: string[];
 }
 
@@ -1354,8 +1383,13 @@ export function auditProjectEvidence(
 
   const verifiedTags: string[] = [];
   const unverifiedTags: string[] = [];
+  const noiseTags: string[] = [];
 
   for (const tag of currentTechStack) {
+    if (NOISE_TECH_TAGS.has(tag.trim().toLowerCase())) {
+      noiseTags.push(tag);
+    }
+
     const matchedStructured = structuredItems.some((item) =>
       tagMatchesStructuredItem(tag, item),
     );
@@ -1376,20 +1410,25 @@ export function auditProjectEvidence(
   if (evidence.hasFetchError) {
     gaps.push("Repository failed to fetch remotely");
   }
-  if (evidence.isUnlinked && !evidence.hasLocalScan) {
+  if (evidence.isUnlinked && !evidence.hasLocalScan && !evidence.localRepoUnavailable) {
     gaps.push("Project has no GitHub URL and no --local scan was provided");
   }
-  if (hasNoSignals) {
+  if (hasNoSignals && !evidence.localRepoUnavailable) {
     gaps.push(
       "No manifest signals detected (common for Xcode/nested repos)",
     );
   }
-  if (hasThinReadme) {
+  if (hasThinReadme && !evidence.localRepoUnavailable) {
     gaps.push("README is missing or very short");
   }
-  if (unverifiedTags.length > 0) {
+  if (unverifiedTags.length > 0 && !evidence.localRepoUnavailable) {
     gaps.push(
       `${unverifiedTags.length} existing techStack tag${unverifiedTags.length === 1 ? "" : "s"} unverified in fetched files`,
+    );
+  }
+  if (noiseTags.length > 0) {
+    gaps.push(
+      `${noiseTags.length} tag${noiseTags.length === 1 ? "" : "s"} flagged by noise policy: ${noiseTags.join(", ")}`,
     );
   }
 
@@ -1410,6 +1449,7 @@ export function auditProjectEvidence(
     evidenceLevel,
     verifiedTags,
     unverifiedTags,
+    noiseTags,
     gaps,
   };
 }
@@ -1434,15 +1474,29 @@ function readBoundedLocalFile(filePath: string): string | null {
   }
 }
 
-function readSwiftHeader(filePath: string): string | null {
-  const content = readBoundedLocalFile(filePath);
-  if (!content) return null;
-  return content.split(/\r?\n/).slice(0, MAX_SWIFT_HEADER_LINES).join("\n");
+function isNoisyDocPath(relPosix: string): boolean {
+  const lower = `/${relPosix.toLowerCase()}`;
+  return NOISY_DOC_SEGMENTS.some((segment) => lower.includes(segment));
+}
+
+function extractLaravelDatabaseSignals(raw: string): string[] {
+  const signals: string[] = [];
+  const driverRegex = /['"]driver['"]\s*=>\s*['"](mysql|mariadb|pgsql|postgresql|sqlite|sqlsrv)['"]/gi;
+  let match: RegExpExecArray | null;
+  while ((match = driverRegex.exec(raw)) !== null) {
+    const driver = match[1].toLowerCase();
+    if (driver === "mysql" || driver === "mariadb") pushUnique(signals, "MySQL");
+    else if (driver === "pgsql" || driver === "postgresql") pushUnique(signals, "PostgreSQL");
+    else if (driver === "sqlite") pushUnique(signals, "SQLite");
+    else if (driver === "sqlsrv") pushUnique(signals, "SQL Server");
+  }
+  return signals;
 }
 
 /**
- * Safely inspect a local repository directory up to depth 3 to extract manifest signals,
- * README summary, and Swift framework imports while skipping lockfiles, secrets, and build dirs.
+ * Safely inspect a local repository directory up to depth 4 to extract manifest signals,
+ * README summary, Swift imports/patterns, Laravel DB drivers, realtime config, and Unity
+ * script usage while skipping lockfiles, secrets, build dirs, and noisy reference docs.
  */
 export function scanLocalProjectDir(dirPath: string): LocalScanResult {
   const empty: LocalScanResult = {
@@ -1472,8 +1526,13 @@ export function scanLocalProjectDir(dirPath: string): LocalScanResult {
   const languages: string[] = [];
   const manifestsFound: string[] = [];
   const swiftHeaders: string[] = [];
+  const sourceSignals: string[] = [];
+  let csFilesScanned = 0;
+  let tsSourceScanned = 0;
+  let unityTimelineUsed = false;
+  let hasUnityManifest = false;
   let rootReadme: string | null = null;
-  let nestedReadme: string | null = null;
+  let nestedReadme: { depth: number; text: string } | null = null;
 
   const walk = (currentDir: string, depth: number): void => {
     if (depth > LOCAL_SCAN_MAX_DEPTH) return;
@@ -1501,13 +1560,14 @@ export function scanLocalProjectDir(dirPath: string): LocalScanResult {
       if (!entry.isFile() || shouldSkipLocalFile(entry.name)) continue;
 
       if (lowerName === "readme.md") {
+        if (depth > 0 && isNoisyDocPath(relPosix)) continue;
         const text = readBoundedLocalFile(fullPath);
         if (text) {
           if (depth === 0 && !rootReadme) {
             rootReadme = text;
             pushUnique(manifestsFound, relPosix);
-          } else if (!nestedReadme) {
-            nestedReadme = text;
+          } else if (depth > 0 && (!nestedReadme || depth < nestedReadme.depth)) {
+            nestedReadme = { depth, text };
             pushUnique(manifestsFound, relPosix);
           }
         }
@@ -1515,11 +1575,56 @@ export function scanLocalProjectDir(dirPath: string): LocalScanResult {
       }
 
       if (lowerName.endsWith(".swift")) {
-        if (swiftHeaders.length < MAX_SWIFT_FILES) {
-          const header = readSwiftHeader(fullPath);
-          if (header) {
-            swiftHeaders.push(header);
+        const content = readBoundedLocalFile(fullPath);
+        if (content) {
+          if (swiftHeaders.length < MAX_SWIFT_FILES) {
+            swiftHeaders.push(
+              content.split(/\r?\n/).slice(0, MAX_SWIFT_HEADER_LINES).join("\n"),
+            );
             pushUnique(languages, "Swift");
+          }
+          if (/generativelanguage\.googleapis\.com|\bgemini-\d/i.test(content)) {
+            pushUnique(sourceSignals, "Google Gemini");
+          }
+          if (/\b(?:URLSessionWebSocketTask|WebSocket)\b/.test(content)) {
+            pushUnique(sourceSignals, "WebSockets");
+          }
+        }
+        continue;
+      }
+
+      if (
+        lowerName.endsWith(".cs") &&
+        (lowerRel.includes("assets/scripts/") || lowerRel.includes("assets/script/")) &&
+        csFilesScanned < MAX_SOURCE_SCAN_FILES
+      ) {
+        const content = readBoundedLocalFile(fullPath);
+        if (content) {
+          csFilesScanned += 1;
+          pushUnique(languages, "C#");
+          if (/\b(?:PlayableDirector|TimelineAsset|UnityEngine\.Timeline)\b/.test(content)) {
+            unityTimelineUsed = true;
+          }
+          if (/\b(?:HapticFeedbackManager|CHHapticEngine|CoreHaptics)\b/.test(content)) {
+            pushUnique(sourceSignals, "Core Haptics");
+          }
+          if (/\bisometric\b/i.test(content)) {
+            pushUnique(sourceSignals, "Isometric Grid Engine");
+          }
+        }
+        continue;
+      }
+
+      if (
+        (lowerName.endsWith(".ts") || lowerName.endsWith(".tsx") || lowerName.endsWith(".js")) &&
+        /(?:pusher|soketi|realtime|ws)\.(?:ts|tsx|js)$/i.test(lowerName) &&
+        tsSourceScanned < MAX_SOURCE_SCAN_FILES
+      ) {
+        const content = readBoundedLocalFile(fullPath);
+        if (content) {
+          tsSourceScanned += 1;
+          if (/\b(?:NEXT_PUBLIC_SOKETI_HOST|SOKETI_HOST)\b/.test(content)) {
+            pushUnique(sourceSignals, "Soketi");
           }
         }
         continue;
@@ -1550,6 +1655,14 @@ export function scanLocalProjectDir(dirPath: string): LocalScanResult {
         manifests.composerJson = readBoundedLocalFile(fullPath);
         matchedManifest = Boolean(manifests.composerJson);
         if (matchedManifest) pushUnique(languages, "PHP");
+      } else if (lowerRel.endsWith("config/database.php")) {
+        const dbConfig = readBoundedLocalFile(fullPath);
+        if (dbConfig) {
+          matchedManifest = true;
+          for (const sig of extractLaravelDatabaseSignals(dbConfig)) {
+            pushUnique(sourceSignals, sig);
+          }
+        }
       } else if (lowerName === "pyproject.toml") {
         manifests.pyprojectToml = readBoundedLocalFile(fullPath);
         matchedManifest = Boolean(manifests.pyprojectToml);
@@ -1569,7 +1682,10 @@ export function scanLocalProjectDir(dirPath: string): LocalScanResult {
       } else if (lowerRel.endsWith("packages/manifest.json")) {
         manifests.unityManifestJson = readBoundedLocalFile(fullPath);
         matchedManifest = Boolean(manifests.unityManifestJson);
-        if (matchedManifest) pushUnique(languages, "C#");
+        if (matchedManifest) {
+          hasUnityManifest = true;
+          pushUnique(languages, "C#");
+        }
       } else if (lowerRel.endsWith("projectsettings/projectversion.txt")) {
         manifests.unityProjectVersionTxt = readBoundedLocalFile(fullPath);
         matchedManifest = Boolean(manifests.unityProjectVersionTxt);
@@ -1599,12 +1715,21 @@ export function scanLocalProjectDir(dirPath: string): LocalScanResult {
     }
   }
 
+  for (const sig of sourceSignals) {
+    pushUnique(stackSignals, sig);
+  }
+
+  const filteredSignals =
+    hasUnityManifest && !unityTimelineUsed
+      ? stackSignals.filter((sig) => sig !== "Timeline")
+      : stackSignals;
+
   return {
     localScanned: true,
-    stackSignals,
+    stackSignals: filteredSignals,
     languages,
     readmeSummary: summarizeReadme(
-      rootReadme ?? nestedReadme ?? "",
+      rootReadme ?? (nestedReadme as { depth: number; text: string } | null)?.text ?? "",
       DEFAULT_README_MAX_CHARS,
     ),
     manifestsFound,
@@ -1623,6 +1748,12 @@ function readConfig(): SyncConfig {
     curatedTopic: parsed.curatedTopic?.trim() || "portfolio",
     ignoreRepos: Array.isArray(parsed.ignoreRepos)
       ? parsed.ignoreRepos.map((r) => String(r).trim()).filter(Boolean)
+      : [],
+    retiredHomepageProjects: Array.isArray(parsed.retiredHomepageProjects)
+      ? parsed.retiredHomepageProjects.map((r) => String(r).trim().toLowerCase()).filter(Boolean)
+      : [],
+    noLocalRepoProjects: Array.isArray(parsed.noLocalRepoProjects)
+      ? parsed.noLocalRepoProjects.map((r) => String(r).trim().toLowerCase()).filter(Boolean)
       : [],
   };
 }
@@ -2380,9 +2511,9 @@ function main(): void {
     }
 
     const readmeSummary =
-      snapshot.readmeSummary.length >= 120 || !local.readmeSummary
-        ? snapshot.readmeSummary
-        : local.readmeSummary;
+      local.readmeSummary.length >= 120
+        ? local.readmeSummary
+        : snapshot.readmeSummary || local.readmeSummary;
 
     return {
       ...snapshot,
@@ -2395,6 +2526,24 @@ function main(): void {
     };
   };
 
+  const retiredHomepageSet = new Set(config.retiredHomepageProjects);
+  const noLocalRepoSet = new Set(config.noLocalRepoProjects);
+
+  const matchesConfigProject = (
+    set: Set<string>,
+    project: Project,
+    parsedRepo?: ParsedGithubRepo | null,
+  ): boolean => {
+    const keys = [
+      project.id.toLowerCase(),
+      project.title.toLowerCase(),
+      toProjectSlug(project.title),
+      parsedRepo?.fullName.toLowerCase(),
+      parsedRepo?.name.toLowerCase(),
+    ].filter((value): value is string => Boolean(value));
+    return keys.some((key) => set.has(key));
+  };
+
   const existingProjects = opts.onlyAdded
     ? []
     : linkedExisting.map(({ project, parsed }) => {
@@ -2404,6 +2553,9 @@ function main(): void {
         const mergedRepo = mergeLocalIntoSnapshot(remoteSnapshot, localScan);
         const fetchError = fetchErrors.get(key) ?? null;
         const assets = checkExistingImages(project);
+        const liveUrlStatus = matchesConfigProject(retiredHomepageSet, project, parsed)
+          ? ("retired" as const)
+          : null;
 
         const evidenceAudit = auditProjectEvidence(project.techStack, {
           stackSignals: mergedRepo?.stackSignals ?? [],
@@ -2420,6 +2572,7 @@ function main(): void {
           categories: project.categories,
           layout: project.layout ?? null,
           currentLiveUrl: project.liveUrl ?? null,
+          ...(liveUrlStatus ? { liveUrlStatus } : {}),
           currentGithubUrl: project.githubUrl ?? null,
           currentTechStack: project.techStack,
           currentDesc: project.desc,
@@ -2434,6 +2587,7 @@ function main(): void {
     ? []
     : unlinkedExisting.map((project) => {
         const localScan = findLocalScanForProject(project, null);
+        const localRepoUnavailable = matchesConfigProject(noLocalRepoSet, project, null);
         const evidenceAudit = auditProjectEvidence(project.techStack, {
           stackSignals: localScan?.stackSignals ?? [],
           languages: localScan?.languages ?? [],
@@ -2441,6 +2595,7 @@ function main(): void {
           description: null,
           hasLocalScan: Boolean(localScan),
           isUnlinked: true,
+          localRepoUnavailable,
         });
 
         return {
@@ -2448,6 +2603,7 @@ function main(): void {
           title: project.title,
           categories: project.categories,
           currentLiveUrl: project.liveUrl ?? null,
+          ...(localRepoUnavailable ? { localRepoUnavailable: true } : {}),
           currentTechStack: project.techStack,
           currentDesc: project.desc,
           assets: checkExistingImages(project),

@@ -2,5 +2,14 @@
   "owner": "Verzional",
   "orgs": ["IMT-SU-25-26", "M7-C5", "GDC-ADA-UC"],
   "curatedTopic": "portfolio",
-  "ignoreRepos": []
+  "ignoreRepos": [],
+  "retiredHomepageProjects": [
+    "13th-nplc-cp",
+    "c-think",
+    "hackfest-2026",
+    "imt-su-hub"
+  ],
+  "noLocalRepoProjects": [
+    "12th-nplc-vn"
+  ]
 }
