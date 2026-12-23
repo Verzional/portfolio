@@ -30,6 +30,8 @@ const ROMAN_NUMERALS = [
   "XI",
   "XII",
   "XIII",
+  "XIV",
+  "XV",
 ];
 
 export function ProjectsClient() {

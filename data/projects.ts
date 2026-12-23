@@ -49,6 +49,27 @@ export const projectCategories: ProjectCategoryItem[] = [
 export const projectsData: Project[] = [
   {
     id: "1",
+    title: "Conch",
+    categories: ["TOOLS"],
+    layout: "landscape",
+    images: [
+      "/images/projects/conch/abyss.webp",
+      "/images/projects/conch/pearl.webp",
+    ],
+    desc: "A native macOS terminal organized around workspace containers, split panes, and persistent session restore. Keeps background shells alive alongside a docked input bar and live Git status.",
+    techStack: [
+      "Swift 6",
+      "SwiftUI",
+      "AppKit",
+      "libghostty",
+      "SQLite",
+      "Sparkle",
+    ],
+    liveUrl: "https://github.com/Verzional/conch/releases",
+    githubUrl: "https://github.com/Verzional/conch",
+  },
+  {
+    id: "2",
     title: "13th NPLC CP",
     categories: ["WEB"],
     images: [
@@ -56,7 +77,7 @@ export const projectsData: Project[] = [
       "/images/projects/nplc-cp/problems.webp",
       "/images/projects/nplc-cp/leaderboard.webp",
     ],
-    desc: "A web platform for running programming contests where participants submit code, get automatic test results, and track live rankings. Built with sandboxed Judge0 execution, live WebSocket updates, and admin tools for managing problems and users.",
+    desc: "Competitive programming platform with sandboxed code execution, automated test evaluation, and real-time leaderboards. Includes full admin tooling for problem authoring, test cases, and contest management.",
     techStack: [
       "TypeScript",
       "Next.js 15 (App Router)",
@@ -71,7 +92,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/IMT-SU-25-26/13th-NPLC-CP",
   },
   {
-    id: "2",
+    id: "3",
     title: "Alcove",
     categories: ["MOBILE"],
     layout: "landscape",
@@ -81,7 +102,7 @@ export const projectsData: Project[] = [
       "/images/projects/alcove/lighting.webp",
       "/images/projects/alcove/rearrange.webp",
     ],
-    desc: "A gamified interior design learning app for iPadOS where users scan real rooms and work through a 4-stage spatial design curriculum. Includes a 1:1 AR walkthrough, furniture rearranging, and compass-based daylight simulation.",
+    desc: "Gamified iPadOS interior design app pairing live room scanning with a 4-stage spatial design curriculum. Features 1:1 AR walkthroughs, interactive furniture placement, and compass-based daylight simulation.",
     techStack: [
       "Swift 6",
       "SwiftUI",
@@ -95,7 +116,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/M7-C5/alcove",
   },
   {
-    id: "3",
+    id: "4",
     title: "C-Think",
     categories: ["WEB"],
     images: [
@@ -120,7 +141,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/Verzional/C-Think",
   },
   {
-    id: "4",
+    id: "5",
     title: "Vexel",
     categories: ["WEB"],
     images: [
@@ -128,11 +149,11 @@ export const projectsData: Project[] = [
       "/images/projects/vexel/dashboard.webp",
       "/images/projects/vexel/rubric.webp",
     ],
-    desc: "A web app that helps teachers grade student PDF assignments using custom rubrics and Google Gemini 2.5 Flash. It extracts text from submissions, calculates weighted scores per criterion, and generates written feedback.",
+    desc: "Automated PDF grading platform built around custom rubrics and AI-assisted evaluation. Extracts submission text, computes weighted criterion scores, and generates structured written feedback.",
     techStack: [
       "PHP",
       "Laravel 12",
-      "Google Gemini 2.5 Flash",
+      "Google Gemini",
       "MySQL",
       "PDF Parser",
       "Tailwind CSS",
@@ -141,17 +162,17 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/Verzional/Vexel",
   },
   {
-    id: "5",
+    id: "6",
     title: "agy-statusline",
     categories: ["TOOLS"],
     images: ["/images/projects/agy-statusline/preview.svg"],
-    desc: "A lightweight Go terminal statusline for Antigravity CLI on macOS, Linux, and Windows. It reads active session info to show model usage, quota limits, subagent activity, and context tokens in real time.",
+    desc: "Cross-platform terminal statusline for Antigravity CLI on macOS, Linux, and Windows. Parses active session state to render live model usage, quota limits, subagent activity, and context tokens.",
     techStack: ["Go 1.22", "Cross-Platform CLI"],
     liveUrl: "https://github.com/Verzional/agy-statusline/releases",
     githubUrl: "https://github.com/Verzional/agy-statusline",
   },
   {
-    id: "6",
+    id: "7",
     title: "Hackfest 2026",
     categories: ["WEB"],
     images: [
@@ -175,7 +196,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/IMT-SU-25-26/hackfest",
   },
   {
-    id: "7",
+    id: "8",
     title: "Astrocat",
     categories: ["MOBILE", "GAMES"],
     images: [
@@ -183,26 +204,50 @@ export const projectsData: Project[] = [
       "/images/projects/astrocat/gameplay.webp",
       "/images/projects/astrocat/menu.webp",
     ],
-    desc: "A real-time multiplayer vertical platformer for iOS where players race upward through moving hazards. Uses GameKit for peer-to-peer matches and SpriteKit for 2D physics.",
+    desc: "Real-time multiplayer vertical platformer for iOS. Features peer-to-peer racing, procedural moving hazards, and physics-driven vertical traversal.",
     techStack: ["Swift", "SwiftUI", "SpriteKit", "GameKit", "GameplayKit"],
     liveUrl: "https://testflight.apple.com/join/hUX7gCqu",
     githubUrl: "https://github.com/Verzional/Astrocat",
   },
   {
-    id: "8",
+    id: "9",
     title: "CryptoNotch",
     categories: ["TOOLS"],
     images: [
       "/images/projects/cryptonotch/demo.webp",
       "/images/projects/cryptonotch/expanded.webp",
     ],
-    desc: "A macOS menu-bar utility that displays live crypto prices inside the MacBook camera notch and on external monitors. It streams real-time market data from Binance, Coinbase, and Kraken over WebSockets and supports Homebrew and Sparkle auto-updates.",
+    desc: "macOS menu-bar utility integrating live crypto tickers directly into the MacBook notch and external displays. Aggregates real-time feeds from Binance, Coinbase, and Kraken with automatic updates.",
     techStack: ["Swift", "SwiftUI", "AppKit", "WebSockets", "Sparkle 2"],
     liveUrl: "https://github.com/Verzional/CryptoNotch/releases",
     githubUrl: "https://github.com/Verzional/CryptoNotch",
   },
   {
-    id: "9",
+    id: "10",
+    title: "SpotSheet",
+    categories: ["TOOLS"],
+    layout: "portrait",
+    images: [
+      "/images/projects/spot-sheet/cue-sheet.webp",
+      "/images/projects/spot-sheet/vibe-search.webp",
+      "/images/projects/spot-sheet/history.webp",
+    ],
+    desc: "Always-on-top desktop sound design companion for Soundly Cloud. Turns freeform text, images, or reference audio into layered SFX, foley, and background tags with direct search dispatch and clipboard fallback.",
+    techStack: [
+      "TypeScript",
+      "Rust",
+      "Tauri v2",
+      "React 19",
+      "Google Gemini",
+      "SQLite",
+      "Tailwind CSS v4",
+      "Vite 8",
+    ],
+    liveUrl: "https://github.com/Verzional/spot-sheet/releases",
+    githubUrl: "https://github.com/Verzional/spot-sheet",
+  },
+  {
+    id: "11",
     title: "IMT SU Hub",
     categories: ["WEB"],
     images: [
@@ -210,7 +255,7 @@ export const projectsData: Project[] = [
       "/images/projects/imt-su/about.webp",
       "/images/projects/imt-su/achievements.webp",
     ],
-    desc: "The official web portal for the Information & Multimedia Technology Student Union. Powers departmental achievement archives, event scheduling, and social initiatives with smooth GSAP animations and authenticated content pipelines.",
+    desc: "The official web portal for the Information & Multimedia Technology Student Union. Powers departmental achievement archives, event scheduling, and social initiatives with smooth animations and authenticated content pipelines.",
     techStack: [
       "TypeScript",
       "Next.js 15 (App Router)",
@@ -225,7 +270,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/IMT-SU-25-26/Web-Main",
   },
   {
-    id: "10",
+    id: "12",
     title: "Polyfuse",
     categories: ["GAMES", "MOBILE"],
     images: [
@@ -233,7 +278,7 @@ export const projectsData: Project[] = [
       "/images/projects/polyfuse/game-over.webp",
       "/images/projects/polyfuse/menu.webp",
     ],
-    desc: "An iOS isometric puzzle game where players place geometric shapes on a 3-axis grid to clear lines and chain combos. Built with Unity 6 and URP with touch input, haptics, and particle effects.",
+    desc: "Isometric 3-axis grid puzzle game for iOS. Combines geometric piece placement, line-clearing combos, tactile haptics, and custom particle effects.",
     techStack: [
       "C#",
       "Unity 6",
@@ -245,7 +290,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/Verzional/Polyfuse",
   },
   {
-    id: "11",
+    id: "13",
     title: "Count Downcula",
     categories: ["GAMES"],
     images: [
@@ -253,7 +298,7 @@ export const projectsData: Project[] = [
       "/images/projects/count-downcula/shop.webp",
       "/images/projects/count-downcula/menu.webp",
     ],
-    desc: "A 1v1 2D boss-rush arena fighter where players duel enemies with timed parries and upgrades between rounds. Built with Unity 6 and a finite state machine for player and boss behavior.",
+    desc: "1v1 2D boss-rush arena fighter built around timed parries and between-round upgrades. Features multi-phase boss encounters and responsive state-driven gameplay.",
     techStack: [
       "C#",
       "Unity 6",
@@ -264,7 +309,7 @@ export const projectsData: Project[] = [
     liveUrl: "https://verzional.itch.io/count-downcula",
   },
   {
-    id: "12",
+    id: "14",
     title: "Singaplan",
     categories: ["MOBILE"],
     images: [
@@ -272,19 +317,19 @@ export const projectsData: Project[] = [
       "/images/projects/singaplan/search.webp",
       "/images/projects/singaplan/districts.webp",
     ],
-    desc: "An iOS travel planner that builds Singapore day-by-day itineraries based on your interests, pace, and chosen districts. Saves trips offline on the device so you can browse plans without a connection.",
+    desc: "Offline-first iOS itinerary planner generating day-by-day Singapore routes by interest, pace, and district. Persists trips locally on device for instant access without a network connection.",
     techStack: ["Swift", "SwiftUI", "SwiftData"],
     githubUrl: "https://github.com/Verzional/Singaplan",
   },
   {
-    id: "13",
+    id: "15",
     title: "12th NPLC VN",
     categories: ["GAMES"],
     images: [
       "/images/projects/12th-nplc-vn/dialogue.webp",
       "/images/projects/12th-nplc-vn/login.webp",
     ],
-    desc: "A web-based visual novel built for the 12th NPLC competition with branching story paths and dialogue choices. Saves player progress on the backend based on each team's live rally performance.",
+    desc: "Web-based visual novel built for the 12th NPLC competition. Delivers branching narrative paths with server-persisted progress synced to live team rally standings.",
     techStack: ["C#", "Unity WebGL", "PHP", "Laravel", "MySQL"],
   },
 ];
